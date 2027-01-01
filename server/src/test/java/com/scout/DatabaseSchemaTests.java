@@ -36,15 +36,23 @@ class DatabaseSchemaTests {
 
 	@Test
 	void rejectsTwoUsersWithTheSameEmail() {
-		insertUser("ana@example.com");
+		insertUser("schema-test@example.invalid");
 
-		assertThatThrownBy(() -> insertUser("ana@example.com")).isInstanceOf(DuplicateKeyException.class);
+		assertThatThrownBy(() -> insertUser("schema-test@example.invalid")).isInstanceOf(DuplicateKeyException.class);
 	}
 
 	@Test
 	void rejectsCompanyWithoutName() {
 		assertThatThrownBy(() -> insertCompany(null, null)).isInstanceOf(DataIntegrityViolationException.class)
 				.hasMessageContaining("\"name\"");
+	}
+
+	@Test
+	void rejectsImportingTheSameCompanyTwice() {
+		insertCompany("Acme", null);
+
+		assertThatThrownBy(() -> insertCompany("Acme again", null)).isInstanceOf(DuplicateKeyException.class)
+				.hasMessageContaining("wikidata_id");
 	}
 
 	@Test
@@ -58,7 +66,7 @@ class DatabaseSchemaTests {
 
 	@Test
 	void rejectsFollowingACompanyThatDoesNotExist() {
-		UUID user = insertUser("ana@example.com");
+		UUID user = insertUser("schema-test@example.invalid");
 
 		assertThatThrownBy(() -> follow(user, UUID.randomUUID())).isInstanceOf(DataIntegrityViolationException.class)
 				.hasMessageContaining("foreign key");
@@ -66,14 +74,14 @@ class DatabaseSchemaTests {
 
 	@Test
 	void rejectsTwoEmailsWithTheSameDedupKey() {
-		insertEmail(null, "digest-1");
+		insertEmail(null, "schema-test-digest");
 
-		assertThatThrownBy(() -> insertEmail(null, "digest-1")).isInstanceOf(DuplicateKeyException.class);
+		assertThatThrownBy(() -> insertEmail(null, "schema-test-digest")).isInstanceOf(DuplicateKeyException.class);
 	}
 
 	@Test
 	void deletingAUserDeletesTheirDataButKeepsTheEmailRecord() {
-		UUID user = insertUser("ana@example.com");
+		UUID user = insertUser("schema-test@example.invalid");
 		UUID company = insertCompany("Acme", null);
 		jdbc.update("INSERT INTO user_profiles (user_id, first_name, last_name) VALUES (?, 'Ana', 'Ivanova')", user);
 		jdbc.update("INSERT INTO auth_tokens (user_id, purpose, token_digest, expires_at) VALUES (?, 'X', 'x', now())", user);
@@ -83,7 +91,7 @@ class DatabaseSchemaTests {
 		UUID conversation = jdbc.queryForObject(
 				"INSERT INTO ai_conversations (user_id, title) VALUES (?, 'Chat') RETURNING id", UUID.class, user);
 		jdbc.update("INSERT INTO ai_messages (conversation_id, role, content) VALUES (?, 'USER', 'Hi')", conversation);
-		UUID email = insertEmail(user, "verification-1");
+		UUID email = insertEmail(user, "schema-test-verification");
 
 		jdbc.update("DELETE FROM users WHERE id = ?", user);
 
@@ -132,7 +140,7 @@ class DatabaseSchemaTests {
 	private UUID insertEmail(UUID user, String dedupKey) {
 		return jdbc.queryForObject("""
 				INSERT INTO email_notifications (recipient_user_id, recipient_email, type, dedup_key, scheduled_at)
-				VALUES (?, 'ana@example.com', 'X', ?, now()) RETURNING id""", UUID.class, user, dedupKey);
+				VALUES (?, 'schema-test@example.invalid', 'X', ?, now()) RETURNING id""", UUID.class, user, dedupKey);
 	}
 
 	private int count(String table, String column, UUID id) {
