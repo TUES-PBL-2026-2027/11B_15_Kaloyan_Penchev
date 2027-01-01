@@ -16,7 +16,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.retry.RetryException;
 import org.springframework.core.retry.RetryPolicy;
 import org.springframework.core.retry.RetryTemplate;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.mail.MailAuthenticationException;
 import org.springframework.mail.MailException;
+import org.springframework.mail.MailParseException;
+import org.springframework.mail.MailPreparationException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -51,13 +55,23 @@ class EmailService {
 				.delay(retryDelay)
 				.multiplier(2)
 				.includes(MailException.class)
+				.excludes(MailAuthenticationException.class, MailParseException.class, MailPreparationException.class)
 				.build());
 	}
 
 	void send(UUID userId, String address, EmailType type, EmailContent content) {
-		UUID id = records.save(new EmailNotification(userId, address, type, type + ":" + UUID.randomUUID())).getId();
+		UUID id;
 		try {
-			retries.execute(() -> sendOnce(id, address, content));
+			id = records.save(new EmailNotification(userId, address, type, type + ":" + UUID.randomUUID())).getId();
+		}
+		catch (DataIntegrityViolationException exception) {
+			log.info("An email was not sent, because its account was deleted");
+			return;
+		}
+		try {
+			if (retries.execute(() -> sendOnce(id, address, content))) {
+				records.markSent(id, Instant.now());
+			}
 		}
 		catch (RetryException exception) {
 			log.warn("Email {} could not be sent: {}", id, exception.getCause().getClass().getSimpleName());
@@ -77,7 +91,6 @@ class EmailService {
 		boolean accountStillExists = records.recordAttempt(id) > 0;
 		if (accountStillExists) {
 			mailSender.send(createMessage(address, content));
-			records.markSent(id, Instant.now());
 		}
 		return accountStillExists;
 	}

@@ -32,6 +32,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mail.MailAuthenticationException;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -140,6 +141,25 @@ class EmailListenerTests {
 
 		assertThat(awaitStatus("FAILED")).containsEntry("attempt_count", 3)
 				.containsEntry("last_error", "x".repeat(500));
+	}
+
+	@Test
+	void doesNotRetryWhenTheMailServerRejectsOurPassword() throws Exception {
+		willThrow(new MailAuthenticationException("wrong password")).given(mailSender).send(any(MimeMessage.class));
+
+		publishInTransaction(codeCreated(CodePurpose.EMAIL_VERIFICATION));
+
+		assertThat(awaitStatus("FAILED")).containsEntry("attempt_count", 1);
+	}
+
+	@Test
+	void sendsNothingToAnAccountThatIsAlreadyDeleted() {
+		jdbc.update("DELETE FROM users");
+
+		publishInTransaction(codeCreated(CodePurpose.EMAIL_VERIFICATION));
+
+		verify(mailSender, after(300).never()).send(any(MimeMessage.class));
+		assertThat(records()).isEmpty();
 	}
 
 	@Test
