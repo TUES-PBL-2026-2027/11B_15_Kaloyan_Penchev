@@ -3,3 +3,7 @@ spring:
     url: jdbc:postgresql://localhost:${POSTGRES_PORT}/${POSTGRES_DB}?currentSchema=test
   flyway:
     default-schema: test
+
+scout:
+  ingestion:
+    enabled: false

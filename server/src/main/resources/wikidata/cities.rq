@@ -1,0 +1,14 @@
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?city
+  (MIN(?englishName) AS ?nameEn) (MIN(?commonName) AS ?nameMul)
+  (MIN(?code) AS ?countryCode) (MIN(STR(?point)) AS ?position)
+WHERE {
+  VALUES ?city { {cities} }
+  VALUES (?country ?code) { {countries} }
+  ?city wdt:P17 ?country ; wdt:P625 ?point .
+  OPTIONAL { ?city rdfs:label ?englishName . FILTER(LANG(?englishName) = "en") }
+  OPTIONAL { ?city rdfs:label ?commonName . FILTER(LANG(?commonName) = "mul") }
+}
+GROUP BY ?city
