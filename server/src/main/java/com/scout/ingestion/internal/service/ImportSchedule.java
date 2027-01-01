@@ -27,7 +27,7 @@ class ImportSchedule {
 		}
 	}
 
-	@Scheduled(cron = "0 0 3 * * MON", zone = "Europe/Sofia")
+	@Scheduled(cron = "0 0 7 * * MON", zone = "Europe/Sofia")
 	void importEveryWeek() {
 		importService.importCompanies();
 	}
