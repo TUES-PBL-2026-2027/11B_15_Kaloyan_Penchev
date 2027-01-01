@@ -5,7 +5,6 @@ import java.util.UUID;
 
 import com.scout.company.internal.entity.Company;
 
-/** What the feed shows for each company. */
 public record CompanySummary(UUID id, String name, String shortDescription, String logoUrl, Short foundedYear,
 		CodeAndName country, CityReference city, List<CodeAndName> sectors) {
 

@@ -44,7 +44,6 @@ public class Company {
 	@ManyToOne(fetch = FetchType.LAZY)
 	private City city;
 
-	/** Loaded for up to 100 companies at once, instead of with one query per company. */
 	@ElementCollection
 	@CollectionTable(name = "company_sectors", joinColumns = @JoinColumn(name = "company_id"))
 	@Column(name = "sector")
@@ -55,7 +54,6 @@ public class Company {
 	@Column(name = "is_hidden")
 	private boolean hidden;
 
-	/** Used by Hibernate. */
 	protected Company() {
 	}
 

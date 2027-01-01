@@ -20,7 +20,6 @@ public class City {
 
 	private BigDecimal longitude;
 
-	/** Used by Hibernate. */
 	protected City() {
 	}
 

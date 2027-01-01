@@ -22,6 +22,7 @@ Rules:
 - No code before the approach is agreed.
 - No unapproved features or libraries.
 - Prefer the simplest solution that works.
+- No comments in code. Clear names explain it, and important reasons go in `docs/decisions.md`.
 - Say so when something is uncertain or seems like a bad idea.
 - Do not move on while something is broken or unclear.
 
@@ -44,11 +45,11 @@ Rules:
 
 ## Commands
 
-First time only: copy `.env.example` to `.env` and set a password.
+First time only: copy `.env.example` to `.env` and set a password, using only letters, digits, `-` and `_`, without quotes.
 
 - Start the database: `docker compose up -d --wait` (from the repo root)
 - Stop the database: `docker compose down` (add `-v` only to delete all its data)
 - Run the server: `./gradlew bootRun` (from `server/`)
-- Load made-up companies to try the API: `docker compose exec -T database sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB' < server/dev/example-companies.sql` (from the repo root, after the server has run once)
+- Load made-up companies to try the API: `docker compose exec -T database sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB' < server/dev/example-companies.sql` (from the repo root, after the server has run once; loading again replaces them)
 - Try the API: open http://localhost:8080/swagger-ui.html while the server runs
 - Build and test the server: `./gradlew build` (from `server/`, needs the database running)

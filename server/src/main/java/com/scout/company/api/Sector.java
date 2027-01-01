@@ -1,6 +1,5 @@
 package com.scout.company.api;
 
-/** The business areas of a company. The database stores the constant name, such as FINTECH. */
 public enum Sector {
 
 	AI("AI"),
