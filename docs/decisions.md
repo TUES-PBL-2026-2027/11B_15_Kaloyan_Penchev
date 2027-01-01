@@ -110,7 +110,7 @@ Passwords have at least 10 characters and no other rules, and are stored as BCry
 
 ## 26. What we reveal about accounts
 
-Signing up says when an email is already registered, because otherwise people get stuck. Signing in and resetting a password do not. Signing up again replaces an account that was never verified.
+Signing up says when an email is already registered, because otherwise people get stuck. Signing in and resetting a password give the same answer for unknown addresses, except that only an existing account can be locked. Signing up again replaces an account that was never verified.
 
 ## 27. Everything needs signing in unless listed
 

@@ -154,7 +154,7 @@ Endpoints: `POST /api/assistant/messages`, `GET /api/assistant/conversations`, `
 
 **4. Frontend:** layout and API client, then the screens.
 
-**5. Infrastructure:** client and server images, full Docker Compose, image publishing, Kubernetes.
+**5. Infrastructure:** client and server images, full Docker Compose, a gateway that limits request size and how often one address can call `/api/auth`, image publishing, Kubernetes.
 
 ## Open questions
 
