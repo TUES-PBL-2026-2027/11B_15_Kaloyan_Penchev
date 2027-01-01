@@ -7,7 +7,7 @@ Statuses: not started, in progress, done.
 | Stage | Result | Status |
 |---|---|---|
 | 1. Setup | The server starts and connects to the database | Done |
-| 2. Database | All tables and indexes created by migrations | Not started |
+| 2. Database | All tables and indexes created by migrations | Done |
 | 3. Backend | Six working modules, tested through the API | Not started |
 | 4. Frontend | The full application in the browser | Not started |
 | 5. Infrastructure | A push to `main` updates the cluster | Not started |
@@ -47,16 +47,16 @@ The official Wikidata query service timed out on Europe-wide queries. QLever, a 
 
 ## Stage 2: Database
 
-### 2.1 Database schema (not started)
+### 2.1 Database schema (done)
 
 **Goal:** all 12 tables with their constraints and indexes, as Flyway migrations.
 
-- [ ] Auth: `users`, `user_profiles`, `auth_tokens`, `refresh_sessions`
-- [ ] Company: `cities`, `companies`, `company_sectors`
-- [ ] Personalization: `user_interests`, `company_follows`
-- [ ] AI: `ai_conversations`, `ai_messages`
-- [ ] Notification: `email_notifications`
-- [ ] Test the constraints
+- [x] Auth: `users`, `user_profiles`, `auth_tokens`, `refresh_sessions`
+- [x] Company: `cities`, `companies`, `company_sectors`
+- [x] Personalization: `user_interests`, `company_follows`
+- [x] AI: `ai_conversations`, `ai_messages`
+- [x] Notification: `email_notifications`
+- [x] Test the constraints
 
 **Done when:** Flyway creates everything in an empty database, and tests show that invalid data is rejected.
 
