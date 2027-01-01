@@ -1,0 +1,2 @@
+DROP INDEX idx_companies_created_at;
+DROP INDEX idx_email_notifications_status_scheduled;
