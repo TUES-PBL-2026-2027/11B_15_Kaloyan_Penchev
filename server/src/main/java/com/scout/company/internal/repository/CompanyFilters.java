@@ -20,6 +20,10 @@ public final class CompanyFilters {
 		return (company, query, builder) -> builder.isFalse(company.get("hidden"));
 	}
 
+	public static Specification<Company> withIds(Collection<UUID> ids) {
+		return (company, query, builder) -> company.get("id").in(ids);
+	}
+
 	public static Specification<Company> nameContains(String text) {
 		String pattern = "%" + EscapeCharacter.DEFAULT.escape(text.toLowerCase(Locale.ROOT)) + "%";
 		return (company, query, builder) -> builder.like(builder.lower(company.get("name")), pattern,

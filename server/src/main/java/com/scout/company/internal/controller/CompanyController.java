@@ -3,12 +3,12 @@ package com.scout.company.internal.controller;
 import java.util.List;
 import java.util.UUID;
 
+import com.scout.company.api.CodeAndNameResponse;
+import com.scout.company.api.CompanySummaryResponse;
 import com.scout.company.api.Country;
 import com.scout.company.api.Sector;
 import com.scout.company.internal.dto.response.CityOnGlobeResponse;
-import com.scout.company.internal.dto.response.CodeAndNameResponse;
 import com.scout.company.internal.dto.response.CompanyDetailsResponse;
-import com.scout.company.internal.dto.response.CompanySummaryResponse;
 import com.scout.company.internal.dto.response.PageResponse;
 import com.scout.company.internal.service.CompanyService;
 import io.swagger.v3.oas.annotations.Operation;

@@ -1,6 +1,6 @@
 package com.scout.ingestion.internal.service;
 
-import com.scout.company.api.CompanyApi;
+import com.scout.company.api.CompanyImportApi;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
@@ -13,16 +13,16 @@ class ImportSchedule {
 
 	private final ImportService importService;
 
-	private final CompanyApi companyApi;
+	private final CompanyImportApi companyImport;
 
-	ImportSchedule(ImportService importService, CompanyApi companyApi) {
+	ImportSchedule(ImportService importService, CompanyImportApi companyImport) {
 		this.importService = importService;
-		this.companyApi = companyApi;
+		this.companyImport = companyImport;
 	}
 
 	@EventListener(ApplicationReadyEvent.class)
 	void importIfEmpty() {
-		if (!companyApi.hasCompanies()) {
+		if (!companyImport.hasCompanies()) {
 			importService.importCompanies();
 		}
 	}

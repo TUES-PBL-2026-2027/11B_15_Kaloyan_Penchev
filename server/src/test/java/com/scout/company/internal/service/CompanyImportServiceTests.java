@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.scout.company.api.CompanyApi;
+import com.scout.company.api.CompanyImportApi;
 import com.scout.company.api.Country;
 import com.scout.company.api.ImportResult;
 import com.scout.company.api.ImportedCity;
@@ -31,7 +31,7 @@ class CompanyImportServiceTests {
 	private static final ImportedCity MUNICH = city("Q1726", "Munich");
 
 	@Autowired
-	private CompanyApi companyApi;
+	private CompanyImportApi companyImport;
 
 	@Autowired
 	private EntityManager entityManager;
@@ -41,13 +41,13 @@ class CompanyImportServiceTests {
 
 	@Test
 	void addsNewCompanies() {
-		assertThat(companyApi.hasCompanies()).isFalse();
+		assertThat(companyImport.hasCompanies()).isFalse();
 
 		ImportResult result = importCompanies(company("Q1", "Lumipay", "Q64", Sector.FINTECH, Sector.AI),
 				company("Q2", "Brightbot", null, Sector.OTHER));
 
 		assertThat(result).isEqualTo(new ImportResult(2, 0, 0));
-		assertThat(companyApi.hasCompanies()).isTrue();
+		assertThat(companyImport.hasCompanies()).isTrue();
 		assertThat(read("Q1")).containsEntry("name", "Lumipay").containsEntry("city", "Berlin")
 				.containsEntry("sectors", "AI,FINTECH").containsEntry("country_code", "DE");
 		assertThat(read("Q2")).containsEntry("city", null);
@@ -103,7 +103,7 @@ class CompanyImportServiceTests {
 	void savesNothingWhenOneCompanyFails() {
 		ImportedCompany tooLong = company("Q2", "a".repeat(161), null, Sector.AI);
 
-		assertThatThrownBy(() -> companyApi.importCompanies(List.of(BERLIN),
+		assertThatThrownBy(() -> companyImport.importCompanies(List.of(BERLIN),
 				List.of(company("Q1", "Lumipay", "Q64", Sector.FINTECH), tooLong))).isInstanceOf(RuntimeException.class);
 
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM companies", Integer.class)).isZero();
@@ -111,7 +111,7 @@ class CompanyImportServiceTests {
 	}
 
 	private ImportResult importCompanies(ImportedCompany... companies) {
-		ImportResult result = companyApi.importCompanies(List.of(BERLIN, MUNICH), List.of(companies));
+		ImportResult result = companyImport.importCompanies(List.of(BERLIN, MUNICH), List.of(companies));
 		entityManager.flush();
 		entityManager.clear();
 		return result;

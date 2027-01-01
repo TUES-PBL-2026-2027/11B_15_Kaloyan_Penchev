@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.scout.company.api.CompanyApi;
+import com.scout.company.api.CompanyImportApi;
 import com.scout.company.api.ImportResult;
 import com.scout.company.api.ImportedCity;
 import com.scout.company.api.ImportedCompany;
@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class CompanyImportService implements CompanyApi {
+class CompanyImportService implements CompanyImportApi {
 
 	private final CompanyRepository companies;
 

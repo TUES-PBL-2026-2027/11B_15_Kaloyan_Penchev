@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.scout.company.api.CompanyApi;
+import com.scout.company.api.CompanyImportApi;
 import com.scout.company.api.ImportResult;
 import com.scout.company.api.ImportedCity;
 import com.scout.company.api.ImportedCompany;
@@ -26,14 +26,14 @@ class ImportService {
 
 	private final WikidataClient wikidata;
 
-	private final CompanyApi companyApi;
+	private final CompanyImportApi companyImport;
 
 	private final int minimumCompanies;
 
-	ImportService(WikidataClient wikidata, CompanyApi companyApi,
+	ImportService(WikidataClient wikidata, CompanyImportApi companyImport,
 			@Value("${scout.ingestion.minimum-companies}") int minimumCompanies) {
 		this.wikidata = wikidata;
-		this.companyApi = companyApi;
+		this.companyImport = companyImport;
 		this.minimumCompanies = minimumCompanies;
 	}
 
@@ -47,7 +47,7 @@ class ImportService {
 					.flatMap(Optional::stream)
 					.toList();
 			requireEnough(companies);
-			ImportResult result = companyApi.importCompanies(usedCities(companies, citiesById), companies);
+			ImportResult result = companyImport.importCompanies(usedCities(companies, citiesById), companies);
 			log.info("Company import finished: {} added, {} refreshed, {} locked", result.added(), result.refreshed(),
 					result.locked());
 		}
