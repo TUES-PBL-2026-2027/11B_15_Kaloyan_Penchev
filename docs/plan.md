@@ -91,15 +91,15 @@ The endpoints below are a first version and may change when we discuss each modu
 
 Endpoints: `GET /api/companies`, `GET /api/companies/{id}`, `GET /api/cities`, `GET /api/sectors`, `GET /api/countries`
 
-### 3.3 Ingestion module (not started)
+### 3.3 Ingestion module (done)
 
 **Goal:** fill the database with real companies and refresh them every week.
 
-- [ ] Fetch companies and cities from Wikidata
-- [ ] Apply the startup rule and check the values
-- [ ] Assign sectors
-- [ ] Save through a new `CompanyApi`, skipping locked companies
-- [ ] Run weekly, and publish an event when finished
+- [x] Fetch companies and cities from Wikidata
+- [x] Apply the startup rule and check the values
+- [x] Assign sectors
+- [x] Save through a new `CompanyApi`, skipping locked companies
+- [x] Run weekly, and at startup when there are no companies
 
 No endpoints.
 
@@ -133,7 +133,7 @@ No endpoints.
 - [ ] Interests
 - [ ] Follow and unfollow
 - [ ] Recommendations
-- [ ] Weekly digest, sent by the notification module
+- [ ] Weekly digest, sent by the notification module after the import publishes an event
 
 Endpoints: `GET` and `PUT /api/interests`, `GET /api/follows`, `PUT` and `DELETE /api/follows/{companyId}`, `GET /api/recommendations`
 
@@ -158,8 +158,6 @@ Endpoints: `POST /api/assistant/messages`, `GET /api/assistant/conversations`, `
 
 | Question | Decide before |
 |---|---|
-| How is Wikidata data fetched, filtered and saved? | Ingestion module |
-| How are sectors assigned? | Ingestion module |
 | How do we keep the first import out of the weekly digest? | Personalization module |
 | Which AI provider do we use? Gemini's terms require users to be 18 or older, and billing for apps offered in the EU. | AI module |
 | Which routes do email verification and password reset use? | Frontend stage |

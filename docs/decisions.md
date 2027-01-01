@@ -83,3 +83,15 @@ A module's `api` package gets a method only when another module needs it, so we 
 ## 19. Tests use their own schema
 
 Tests run in the `test` schema of the same database, so they never touch the local data.
+
+## 20. Companies come from QLever
+
+Wikidata's official query service is too slow for all of Europe. QLever, a copy of Wikidata run by a university, answers in seconds. If it is down one week, Scout keeps the data it has.
+
+## 21. How the import runs
+
+It runs every Monday at 03:00, and at startup when there are no companies. Everything is saved together or not at all. Nothing is saved if fewer than 5,000 companies are found, because the download is then probably incomplete. Companies with unusable required values are skipped.
+
+## 22. Sectors are found by words
+
+Each sector has a list of words. They are searched in the company's industries, and in its description only if the industries match nothing. A company can have several sectors, and gets "Other" when nothing matches. On 2027-01-01 that was 18% of companies, mostly because Wikidata says nothing about what they do.
