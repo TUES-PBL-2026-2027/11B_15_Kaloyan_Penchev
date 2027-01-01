@@ -40,8 +40,8 @@ public class SessionService {
 		this.accessTokens = accessTokens;
 	}
 
-	public SignedIn login(String email, String password) {
-		User user = users.findByEmail(Emails.normalize(email)).orElseThrow(SessionService::wrongLogin);
+	public SessionTokens login(String email, String password) {
+		User user = users.findByEmail(EmailNormalizer.normalize(email)).orElseThrow(SessionService::wrongLogin);
 		if (!passwords.matches(user, password)) {
 			throw wrongLogin();
 		}
@@ -51,7 +51,7 @@ public class SessionService {
 		sessions.deleteInactive(user.getId(), Instant.now());
 		String refreshToken = createRefreshToken();
 		sessions.save(new RefreshSession(user.getId(), hash(refreshToken)));
-		return new SignedIn(accessTokens.create(user.getId()), refreshToken);
+		return new SessionTokens(accessTokens.create(user.getId()), refreshToken);
 	}
 
 	public String refresh(String refreshToken) {

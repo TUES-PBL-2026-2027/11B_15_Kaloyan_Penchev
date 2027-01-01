@@ -64,8 +64,8 @@ class DigestService {
 	}
 
 	private void createDigest(DigestSubscriber subscriber, List<CompanySummaryResponse> added) {
-		Taste taste = Taste.of(companies.findVisible(follows.findCompanyIds(subscriber.userId())));
-		List<CompanySummaryResponse> matches = taste.findMatches(added);
+		CompanyRanker ranker = CompanyRanker.of(companies.findVisible(follows.findCompanyIds(subscriber.userId())));
+		List<CompanySummaryResponse> matches = ranker.findMatches(added);
 		if (!matches.isEmpty()) {
 			List<CompanySummaryResponse> best = matches.stream().limit(MAX_COMPANIES).toList();
 			events.publishEvent(new DigestCreated(subscriber.userId(), subscriber.email(), best,

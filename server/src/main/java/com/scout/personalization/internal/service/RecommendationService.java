@@ -28,10 +28,10 @@ public class RecommendationService {
 
 	public List<CompanySummaryResponse> getRecommendations(UUID userId) {
 		Set<UUID> followedIds = new HashSet<>(follows.findCompanyIds(userId));
-		Taste taste = Taste.of(companies.findVisible(followedIds));
-		List<CompanySummaryResponse> candidates = companies.findInAnySectorOrCountry(taste.sectors().keySet(),
-				taste.countries().keySet());
-		return taste.findMatches(candidates).stream()
+		CompanyRanker ranker = CompanyRanker.of(companies.findVisible(followedIds));
+		List<CompanySummaryResponse> candidates = companies.findInAnySectorOrCountry(ranker.sectors().keySet(),
+				ranker.countries().keySet());
+		return ranker.findMatches(candidates).stream()
 				.filter(company -> !followedIds.contains(company.id()))
 				.limit(MAX_RECOMMENDATIONS)
 				.toList();
