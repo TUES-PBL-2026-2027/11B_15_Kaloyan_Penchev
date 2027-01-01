@@ -9,8 +9,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
- * Turns every error into the same JSON format, ProblemDetail. The parent class already does this for
- * Spring's own errors, such as an unknown address or an invalid parameter.
+ * Turns every error raised while handling a request into the same JSON format, ProblemDetail. The
+ * parent class already does this for Spring's own errors, such as an unknown address or an invalid
+ * parameter.
  */
 @RestControllerAdvice
 class ApiExceptionHandler extends ResponseEntityExceptionHandler {
