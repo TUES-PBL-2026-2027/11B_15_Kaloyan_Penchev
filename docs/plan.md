@@ -128,13 +128,13 @@ Endpoints: `POST /api/auth/...` (`register`, `verify`, `resend-code`, `login`, `
 
 No endpoints.
 
-### 3.6 Personalization module (in progress)
+### 3.6 Personalization module (done)
 
 **Goal:** adapt Scout to each user.
 
 - [x] Follow and unfollow
 - [x] Recommendations
-- [ ] Weekly digest, sent by the notification module after the import publishes an event
+- [x] Weekly digest, sent by the notification module after the import publishes an event
 
 Endpoints: `GET /api/follows`, `PUT` and `DELETE /api/follows/{companyId}`, `GET /api/recommendations`
 
@@ -159,7 +159,6 @@ Endpoints: `POST /api/assistant/messages`, `GET /api/assistant/conversations`, `
 
 | Question | Decide before |
 |---|---|
-| How do we keep the first import out of the weekly digest? | Personalization module |
 | Which AI provider do we use? Gemini's terms require users to be 18 or older, and billing for apps offered in the EU. | AI module |
 | Which routes do email verification and password reset use? | Frontend stage |
 | Which gateway software do we use? | Infrastructure stage |

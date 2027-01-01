@@ -42,7 +42,7 @@ On 2027-01-01 this matched about 6,550 companies.
 
 ## 9. Email content is not stored
 
-Verification and reset emails are tried a few times right away; if they still fail, the user asks for a new code. The weekly digest is built again from the company data. This keeps codes out of the database.
+Verification and reset emails are tried a few times right away; if they still fail, the user asks for a new code. A weekly digest that still fails is skipped. This keeps codes out of the database.
 
 ## 10. AI usage is counted in memory
 
@@ -90,7 +90,7 @@ Wikidata's official query service is too slow for all of Europe. QLever, a copy 
 
 ## 21. How the import runs
 
-It runs every Monday at 03:00, and at startup when there are no companies. Everything is saved together or not at all. Nothing is saved if fewer than 5,000 companies are found, because the download is then probably incomplete. Companies with unusable required values are skipped.
+It runs every Monday at 07:00, so the weekly digest arrives in the morning, and at startup when there are no companies. Everything is saved together or not at all. Nothing is saved if fewer than 5,000 companies are found, because the download is then probably incomplete. Companies with unusable required values are skipped.
 
 ## 22. Sectors are found by words
 
@@ -151,3 +151,11 @@ Scout counts the sectors and countries of the followed companies. A company gets
 ## 36. How following works
 
 Following twice changes nothing. The list comes whole, newest follow first, so the website knows which follow buttons to mark. A hidden company leaves the list, but the follow is kept in case it is shown again.
+
+## 37. What the weekly digest contains
+
+It shows the 10 new companies most similar to the followed ones, ranked like the recommendations, and says how many more there are. It is off until the user turns it on, and skipped when nothing matches. The first import sends no digest, because every company would be new.
+
+## 38. How the digest is sent
+
+`company` announces the new companies, `personalization` finds the matches for each subscriber from `auth`, and `notification` sends the emails one after another, so they do not hold up codes. If the server stops while sending, the remaining users miss that week's digest.
