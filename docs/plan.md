@@ -61,9 +61,7 @@ The official Wikidata query service timed out on Europe-wide queries. QLever, a 
 |---|---|
 | How is Wikidata data fetched, filtered and saved? | Ingestion module |
 | How are sectors assigned? | Ingestion module |
-| How is a failed email retried if its content is not stored? | Database stage |
 | How do we keep the first import out of the weekly digest? | Personalization module |
-| Where are AI usage limits counted? | Database stage |
 | Which routes do email verification and password reset use? | Frontend stage |
 | Which gateway software do we use? | Infrastructure stage |
 | Where is Scout hosted publicly? | After the platform is finished |

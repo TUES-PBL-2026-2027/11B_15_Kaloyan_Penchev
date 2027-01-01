@@ -39,3 +39,11 @@ Wikidata has no useful "startup" label, so Scout includes a company if it:
 - has no parent company
 
 On 2027-01-01 this matched about 6,550 companies.
+
+## 9. Email content is not stored
+
+Verification and reset emails are tried a few times right away; if they still fail, the user asks for a new code. The weekly digest is built again from the company data. This keeps codes out of the database.
+
+## 10. AI usage is counted in memory
+
+The counts reset when the server restarts, which only gives a few extra questions. It is simple and needs no table.
