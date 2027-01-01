@@ -45,9 +45,22 @@ Statuses: not started, in progress, done.
 
 The official Wikidata query service timed out on Europe-wide queries. QLever, a public copy, answered them in seconds but limits how much we can query per minute.
 
-## Later stages
+## Stage 2: Database
 
-**2. Database:** Flyway migrations for the tables, constraints and indexes.
+### 2.1 Database schema (not started)
+
+**Goal:** all 12 tables with their constraints and indexes, as Flyway migrations.
+
+- [ ] Auth: `users`, `user_profiles`, `auth_tokens`, `refresh_sessions`
+- [ ] Company: `cities`, `companies`, `company_sectors`
+- [ ] Personalization: `user_interests`, `company_follows`
+- [ ] AI: `ai_conversations`, `ai_messages`
+- [ ] Notification: `email_notifications`
+- [ ] Test the constraints
+
+**Done when:** Flyway creates everything in an empty database, and tests show that invalid data is rejected.
+
+## Later stages
 
 **3. Backend:** first a small GitHub Actions workflow that tests every pull request, then one module at a time: company, ingestion, auth, notification, personalization, AI. Endpoints are tried in Swagger UI and compared with the planned screens before a module is done.
 
