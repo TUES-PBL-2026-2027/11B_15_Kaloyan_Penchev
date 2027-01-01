@@ -70,14 +70,14 @@ Each module is one part, built in the same order: entities and repositories, ser
 
 The endpoints below are a first version and may change when we discuss each module.
 
-### 3.1 Backend foundation (not started)
+### 3.1 Backend foundation (done)
 
 **Goal:** what every module needs, before the first one.
 
-- [ ] GitHub Actions runs the tests on every pull request
-- [ ] Spring Modulith test that checks the module boundaries
-- [ ] Swagger UI
-- [ ] One common format for API errors
+- [x] GitHub Actions runs the tests on every pull request
+- [x] Spring Modulith test that checks the module boundaries
+- [x] Swagger UI
+- [x] One common format for API errors
 
 ### 3.2 Company module (not started)
 
@@ -87,6 +87,7 @@ The endpoints below are a first version and may change when we discuss each modu
 - [ ] Feed with pages, search by name, and filters by sector, country and city
 - [ ] Company page
 - [ ] Cities with their number of companies, for the globe
+- [ ] Invalid page numbers and sizes return 400
 - [ ] `CompanyApi` for the other modules
 
 Endpoints: `GET /api/companies`, `GET /api/companies/{id}`, `GET /api/cities`, `GET /api/sectors`, `GET /api/countries`
@@ -112,6 +113,7 @@ No endpoints.
 - [ ] Account lock after too many wrong passwords
 - [ ] Password reset
 - [ ] Profile and digest setting
+- [ ] Failed sign-ins return 401 and forbidden actions 403, in the common error format
 
 Endpoints: `POST /api/auth/...` (`register`, `verify`, `resend-code`, `login`, `refresh`, `logout`, `forgot-password`, `reset-password`), `GET` and `PATCH /api/profile`
 

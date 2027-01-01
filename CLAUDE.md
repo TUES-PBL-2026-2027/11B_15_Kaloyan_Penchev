@@ -49,4 +49,5 @@ First time only: copy `.env.example` to `.env` and set a password.
 - Start the database: `docker compose up -d --wait` (from the repo root)
 - Stop the database: `docker compose down` (add `-v` only to delete all its data)
 - Run the server: `./gradlew bootRun` (from `server/`)
+- Try the API: open http://localhost:8080/swagger-ui.html while the server runs
 - Build and test the server: `./gradlew build` (from `server/`, needs the database running)

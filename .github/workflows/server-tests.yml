@@ -1,0 +1,46 @@
+name: Server tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # A temporary database that exists only while the tests run
+    services:
+      database:
+        image: postgres:18
+        env:
+          POSTGRES_DB: scout
+          POSTGRES_USER: scout
+          POSTGRES_PASSWORD: test-only
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U scout -d scout"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      POSTGRES_DB: scout
+      POSTGRES_USER: scout
+      POSTGRES_PASSWORD: test-only
+      POSTGRES_PORT: 5433
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - run: ./gradlew build
+        working-directory: server
