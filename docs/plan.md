@@ -49,7 +49,7 @@ The official Wikidata query service timed out on Europe-wide queries. QLever, a 
 
 ### 2.1 Database schema (done)
 
-**Goal:** all 12 tables with their constraints and indexes, as Flyway migrations.
+**Goal:** all 11 tables with their constraints and indexes, as Flyway migrations.
 
 - [x] Auth: `users`, `user_profiles`, `auth_tokens`, `refresh_sessions`
 - [x] Company: `cities`, `companies`, `company_sectors`
@@ -98,7 +98,7 @@ Endpoints: `GET /api/companies`, `GET /api/companies/{id}`, `GET /api/cities`, `
 - [x] Fetch companies and cities from Wikidata
 - [x] Apply the startup rule and check the values
 - [x] Assign sectors
-- [x] Save through a new `CompanyApi`, skipping locked companies
+- [x] Save through a new `CompanyImportApi`, skipping locked companies
 - [x] Run weekly, and at startup when there are no companies
 
 No endpoints.
@@ -153,7 +153,7 @@ Endpoints: `POST /api/assistant/messages`, `GET /api/assistant/conversations`, `
 
 **4. Frontend:** layout and API client, then the screens.
 
-**5. Infrastructure:** client and server images, full Docker Compose, sending emails through Gmail over an encrypted connection, a shutdown that does not wait long for unsent emails, a gateway that limits request size and how often one address can call `/api/auth`, image publishing, Kubernetes.
+**5. Infrastructure:** client and server images, full Docker Compose, sending emails through Gmail over an encrypted connection, a shutdown that does not wait long for unsent emails, a gateway that limits request size and how often one address can call `/api/auth`, `/api/follows` and `/api/recommendations`, image publishing, Kubernetes.
 
 ## Open questions
 
