@@ -126,6 +126,18 @@ class CompanyApiTests {
 	}
 
 	@Test
+	void searchWithANullCharacterReturns400() throws Exception {
+		mvc.perform(get("/api/companies").param("search", "a\0b")).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void companiesWithoutAFoundingYearComeLast() throws Exception {
+		insertCompany("Aaa", null, "DE", null);
+
+		call("/api/companies").andExpect(names("Betabot", "Delta", "Gamma 100%", "AlphaPay", "Aaa"));
+	}
+
+	@Test
 	void companyPageShowsTheLinks() throws Exception {
 		call("/api/companies/" + alphaPay)
 				.andExpect(jsonPath("$.name").value("AlphaPay"))
@@ -178,7 +190,7 @@ class CompanyApiTests {
 				VALUES (?, ?, ?, 42.5, 23.25) RETURNING id""", UUID.class, name, name, country);
 	}
 
-	private UUID insertCompany(String name, int foundedYear, String country, UUID city, String... sectors) {
+	private UUID insertCompany(String name, Integer foundedYear, String country, UUID city, String... sectors) {
 		UUID id = jdbc.queryForObject("""
 				INSERT INTO companies (wikidata_id, domain, name, website_url, founded_year, country_code, city_id)
 				VALUES (?, 'example.com', ?, 'https://example.com', ?, ?, ?) RETURNING id""", UUID.class, name, name,
