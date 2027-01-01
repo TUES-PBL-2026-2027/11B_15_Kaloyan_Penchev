@@ -141,6 +141,15 @@ class PersonalizationControllerTests {
 	}
 
 	@Test
+	void aSharedSectorCountsMoreThanASharedCountry() throws Exception {
+		insertFollow(maria, insertCompany("Followed", 2020, "DE", "FINTECH"), 1);
+		insertCompany("German retail", 2026, "DE", "COMMERCE_RETAIL");
+		insertCompany("Polish fintech", 2015, "PL", "FINTECH");
+
+		call(maria, get("/api/recommendations")).andExpect(names("Polish fintech", "German retail"));
+	}
+
+	@Test
 	void equalMatchesAreSortedByNewestThenName() throws Exception {
 		insertFollow(maria, insertCompany("Followed", 2020, "DE", "FINTECH"), 1);
 		insertCompany("Unknown year", null, "PL", "FINTECH");
