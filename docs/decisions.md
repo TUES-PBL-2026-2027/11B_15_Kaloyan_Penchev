@@ -154,8 +154,8 @@ Following twice changes nothing. The list comes whole, newest follow first, so t
 
 ## 37. What the weekly digest contains
 
-It shows the 10 new companies most similar to the followed ones, ranked like the recommendations, and says how many more there are. It is off until the user turns it on, and skipped when nothing matches. The first import sends no digest, because every company would be new.
+It shows the 10 new companies most similar to the followed ones, ranked like the recommendations, and says how many more there are. It is off until the user turns it on, and skipped when nothing matches. The first import sends no digest, because every company would be new. Companies whose name or description contains a link are left out, because anyone can edit Wikidata and the text would look like a message from Scout.
 
 ## 38. How the digest is sent
 
-`company` announces the new companies, `personalization` finds the matches for each subscriber from `auth`, and `notification` sends the emails one after another, so they do not hold up codes. If the server stops while sending, the remaining users miss that week's digest.
+`company` announces the new companies, `personalization` finds the matches for each subscriber from `auth`, and `notification` sends the emails one after another, so they do not hold up codes. Just before each email, Scout checks that the user still wants it. If the server stops while sending, the remaining users miss that week's digest.
