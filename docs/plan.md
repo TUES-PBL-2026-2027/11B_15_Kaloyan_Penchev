@@ -8,7 +8,7 @@ Statuses: not started, in progress, done.
 |---|---|---|
 | 1. Setup | The server starts and connects to the database | Done |
 | 2. Database | All tables and indexes created by migrations | Done |
-| 3. Backend | Six working modules, tested through the API | Not started |
+| 3. Backend | Six working modules, tested through the API | In progress |
 | 4. Frontend | The full application in the browser | Not started |
 | 5. Infrastructure | A push to `main` updates the cluster | Not started |
 
@@ -60,9 +60,94 @@ The official Wikidata query service timed out on Europe-wide queries. QLever, a 
 
 **Done when:** Flyway creates everything in an empty database, and tests show that invalid data is rejected.
 
-## Later stages
+## Stage 3: Backend
 
-**3. Backend:** first a small GitHub Actions workflow that tests every pull request, then one module at a time: company, ingestion, auth, notification, personalization, AI. Endpoints are tried in Swagger UI and compared with the planned screens before a module is done.
+Each module is one part, built in the same order: entities and repositories, services, endpoints, tests. A module is done when:
+
+- its endpoints work in Swagger UI and its tests pass
+- other modules use only its `api/` package
+- its endpoints cover the screens that need them
+
+The endpoints below are a first version and may change when we discuss each module.
+
+### 3.1 Backend foundation (not started)
+
+**Goal:** what every module needs, before the first one.
+
+- [ ] GitHub Actions runs the tests on every pull request
+- [ ] Spring Modulith test that checks the module boundaries
+- [ ] Swagger UI
+- [ ] One common format for API errors
+
+### 3.2 Company module (not started)
+
+**Goal:** browse companies through the API.
+
+- [ ] Lists of sectors and countries
+- [ ] Feed with pages, search by name, and filters by sector, country and city
+- [ ] Company page
+- [ ] Cities with their number of companies, for the globe
+- [ ] `CompanyApi` for the other modules
+
+Endpoints: `GET /api/companies`, `GET /api/companies/{id}`, `GET /api/cities`, `GET /api/sectors`, `GET /api/countries`
+
+### 3.3 Ingestion module (not started)
+
+**Goal:** fill the database with real companies and refresh them every week.
+
+- [ ] Fetch companies and cities from Wikidata
+- [ ] Apply the startup rule and check the values
+- [ ] Assign sectors
+- [ ] Save through `CompanyApi`, skipping locked companies
+- [ ] Run weekly, and publish an event when finished
+
+No endpoints.
+
+### 3.4 Auth module (not started)
+
+**Goal:** accounts, sessions and profiles.
+
+- [ ] Registration and email verification
+- [ ] Sign in, sign out and session refresh
+- [ ] Account lock after too many wrong passwords
+- [ ] Password reset
+- [ ] Profile and digest setting
+
+Endpoints: `POST /api/auth/...` (`register`, `verify`, `resend-code`, `login`, `refresh`, `logout`, `forgot-password`, `reset-password`), `GET` and `PATCH /api/profile`
+
+### 3.5 Notification module (not started)
+
+**Goal:** send verification and password reset emails.
+
+- [ ] Listen to events from the auth module
+- [ ] Send the emails and retry failures
+- [ ] Record each email without its text
+
+No endpoints.
+
+### 3.6 Personalization module (not started)
+
+**Goal:** adapt Scout to each user.
+
+- [ ] Interests
+- [ ] Follow and unfollow
+- [ ] Recommendations
+- [ ] Weekly digest, sent by the notification module
+
+Endpoints: `GET` and `PUT /api/interests`, `GET /api/follows`, `PUT` and `DELETE /api/follows/{companyId}`, `GET /api/recommendations`
+
+### 3.7 AI module (not started)
+
+**Goal:** answer questions using Scout's data.
+
+- [ ] Read-only functions for the assistant
+- [ ] Answers, personalized for signed-in users
+- [ ] Chat history
+- [ ] Usage limits for visitors and users
+
+Endpoints: `POST /api/assistant/messages`, `GET /api/assistant/conversations`, `GET` and `DELETE /api/assistant/conversations/{id}`
+
+## Later stages
 
 **4. Frontend:** layout and API client, then the screens.
 
