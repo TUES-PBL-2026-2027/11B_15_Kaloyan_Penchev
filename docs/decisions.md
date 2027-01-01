@@ -47,3 +47,23 @@ Verification and reset emails are tried a few times right away; if they still fa
 ## 10. AI usage is counted in memory
 
 The counts reset when the server restarts, which only gives a few extra questions. It is simple and needs no table.
+
+## 11. Most checks live in Java
+
+Java checks the form of the data, the fixed lists (as enums) and the business rules. The database guarantees required columns, unique values and links between tables. The frontend checks only for convenience.
+
+## 12. Countries and sectors
+
+Scout covers 45 European countries: the 27 EU members, the United Kingdom, Switzerland, Norway, Iceland, Liechtenstein, Albania, Andorra, Belarus, Bosnia and Herzegovina, Georgia, Kosovo, Moldova, Monaco, Montenegro, North Macedonia, San Marino, Serbia and Ukraine. The import, filters and interests all use the same lists. The sector "Other" cannot be chosen as an interest, because it says nothing about a company.
+
+## 13. Imports never delete companies
+
+Deleting a company would also delete everyone's follows. Companies that should not appear are hidden instead.
+
+## 14. The AI is read-only
+
+It can search and explain, but not change data. Companies in its answers have a follow button, so the user decides.
+
+## 15. Chat history
+
+The AI module has two tables, `ai_conversations` and `ai_messages`. Only signed-in users' chats are saved, and users can delete them.
