@@ -70,14 +70,14 @@ Each module is one part, built in the same order: entities and repositories, ser
 
 The endpoints below are a first version and may change when we discuss each module.
 
-### 3.1 Backend foundation (not started)
+### 3.1 Backend foundation (done)
 
 **Goal:** what every module needs, before the first one.
 
-- [ ] GitHub Actions runs the tests on every pull request
-- [ ] Spring Modulith test that checks the module boundaries
-- [ ] Swagger UI
-- [ ] One common format for API errors
+- [x] GitHub Actions runs the tests on every pull request
+- [x] Spring Modulith test that checks the module boundaries
+- [x] Swagger UI
+- [x] One common format for API errors
 
 ### 3.2 Company module (not started)
 
