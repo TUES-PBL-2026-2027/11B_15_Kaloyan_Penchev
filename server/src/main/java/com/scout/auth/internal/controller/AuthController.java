@@ -9,7 +9,7 @@ import com.scout.auth.internal.dto.response.AccessTokenResponse;
 import com.scout.auth.internal.security.AccessTokens;
 import com.scout.auth.internal.service.AccountService;
 import com.scout.auth.internal.service.SessionService;
-import com.scout.auth.internal.service.SignedIn;
+import com.scout.auth.internal.service.SessionTokens;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -69,10 +69,10 @@ class AuthController {
 	@PostMapping("/login")
 	@Operation(summary = "Sign in. The refresh token is returned in a cookie")
 	ResponseEntity<AccessTokenResponse> login(@Valid @RequestBody LoginRequest request) {
-		SignedIn signedIn = sessions.login(request.email(), request.password());
+		SessionTokens tokens = sessions.login(request.email(), request.password());
 		return ResponseEntity.ok()
-				.header(HttpHeaders.SET_COOKIE, RefreshTokenCookie.create(signedIn.refreshToken()))
-				.body(response(signedIn.accessToken()));
+				.header(HttpHeaders.SET_COOKIE, RefreshTokenCookie.create(tokens.refreshToken()))
+				.body(response(tokens.accessToken()));
 	}
 
 	@PostMapping("/refresh")

@@ -12,7 +12,7 @@ import com.scout.company.api.CompanySummaryResponse;
 import com.scout.company.api.Country;
 import com.scout.company.api.Sector;
 
-record Taste(Map<Sector, Long> sectors, Map<Country, Long> countries) {
+record CompanyRanker(Map<Sector, Long> sectors, Map<Country, Long> countries) {
 
 	private static final int SECTOR_WEIGHT = 2;
 
@@ -22,8 +22,9 @@ record Taste(Map<Sector, Long> sectors, Map<Country, Long> countries) {
 			.thenComparing(CompanySummaryResponse::name)
 			.thenComparing(CompanySummaryResponse::id);
 
-	static Taste of(Collection<CompanySummaryResponse> followed) {
-		return new Taste(count(followed.stream().flatMap(Taste::sectorsOf)), count(followed.stream().map(Taste::countryOf)));
+	static CompanyRanker of(Collection<CompanySummaryResponse> followed) {
+		return new CompanyRanker(count(followed.stream().flatMap(CompanyRanker::sectorsOf)),
+				count(followed.stream().map(CompanyRanker::countryOf)));
 	}
 
 	List<CompanySummaryResponse> findMatches(Collection<CompanySummaryResponse> companies) {

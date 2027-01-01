@@ -2,9 +2,9 @@ package com.scout.auth.internal.service;
 
 import java.util.Locale;
 
-final class Emails {
+final class EmailNormalizer {
 
-	private Emails() {
+	private EmailNormalizer() {
 	}
 
 	static String normalize(String email) {

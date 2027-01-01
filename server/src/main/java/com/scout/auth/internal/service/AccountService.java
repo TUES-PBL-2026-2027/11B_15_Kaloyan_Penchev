@@ -48,7 +48,7 @@ public class AccountService {
 
 	@Transactional
 	public void register(RegisterRequest request) {
-		String email = Emails.normalize(request.email());
+		String email = EmailNormalizer.normalize(request.email());
 		String passwordHash = passwords.hash(request.password());
 		Optional<User> existing = users.findByEmail(email);
 		User user;
@@ -73,7 +73,7 @@ public class AccountService {
 	}
 
 	public void verify(VerifyRequest request) {
-		User user = users.findByEmail(Emails.normalize(request.email()))
+		User user = users.findByEmail(EmailNormalizer.normalize(request.email()))
 				.filter(found -> !found.isVerified())
 				.orElseThrow(AccountService::wrongCode);
 		if (!passwords.matches(user, request.password())
@@ -84,20 +84,20 @@ public class AccountService {
 	}
 
 	public void resendCode(String email) {
-		users.findByEmail(Emails.normalize(email))
+		users.findByEmail(EmailNormalizer.normalize(email))
 				.filter(user -> !user.isVerified())
 				.ifPresent(user -> codes.send(user, CodePurpose.EMAIL_VERIFICATION));
 	}
 
 	public void forgotPassword(String email) {
-		users.findByEmail(Emails.normalize(email))
+		users.findByEmail(EmailNormalizer.normalize(email))
 				.filter(User::isVerified)
 				.ifPresent(user -> codes.send(user, CodePurpose.PASSWORD_RESET));
 	}
 
 	public void resetPassword(ResetPasswordRequest request) {
 		String passwordHash = passwords.hash(request.newPassword());
-		User user = users.findByEmail(Emails.normalize(request.email()))
+		User user = users.findByEmail(EmailNormalizer.normalize(request.email()))
 				.filter(User::isVerified)
 				.orElseThrow(AccountService::wrongResetCode);
 		if (!codes.use(user, CodePurpose.PASSWORD_RESET, request.code())) {
