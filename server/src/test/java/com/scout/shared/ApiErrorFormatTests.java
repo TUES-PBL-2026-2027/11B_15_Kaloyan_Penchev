@@ -12,7 +12,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Checks that the real application uses ApiExceptionHandler. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class ApiErrorFormatTests {

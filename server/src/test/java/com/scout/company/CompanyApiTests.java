@@ -21,7 +21,6 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.ResultMatcher;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Calls the endpoints like a client would. Every test is rolled back. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional

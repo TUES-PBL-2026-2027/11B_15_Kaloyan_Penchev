@@ -17,7 +17,6 @@ import org.springframework.data.repository.Repository;
 
 public interface CompanyRepository extends Repository<Company, UUID>, JpaSpecificationExecutor<Company> {
 
-	/** Loads the cities in the same query. */
 	@Override
 	@EntityGraph(attributePaths = "city")
 	Page<Company> findAll(Specification<Company> filter, Pageable pageable);

@@ -31,7 +31,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class CompanyService {
 
-	/** The id comes last, so companies with the same year and name keep their order between pages. */
 	private static final Sort NEWEST_FIRST = Sort.by(Order.desc("foundedYear").nullsLast(), Order.asc("name"),
 			Order.asc("id"));
 
@@ -41,7 +40,6 @@ public class CompanyService {
 		this.companies = companies;
 	}
 
-	/** Filters that are null or empty are ignored. */
 	public PageResponse<CompanySummary> findCompanies(String search, List<Sector> sectors, List<Country> countries,
 			UUID cityId, int page, int size) {
 		Specification<Company> filter = visible();

@@ -45,7 +45,6 @@ class CompanyController {
 		requireBetween("page", page, 0, MAX_PAGE);
 		requireBetween("size", size, 1, MAX_SIZE);
 		if (search != null && search.indexOf('\0') >= 0) {
-			// PostgreSQL cannot handle this character
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "search contains an invalid character");
 		}
 		return service.findCompanies(search, sector, country, cityId, page, size);

@@ -13,7 +13,6 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Checks the rules that the database itself guarantees. Every test is rolled back. */
 @SpringBootTest
 @Transactional
 class DatabaseSchemaTests {

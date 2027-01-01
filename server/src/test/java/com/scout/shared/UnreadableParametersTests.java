@@ -12,7 +12,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
-/** Needs a real server, because Tomcat reads the parameters and MockMvc skips it. */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class UnreadableParametersTests {
 

@@ -11,7 +11,6 @@ import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.query.EscapeCharacter;
 
-/** The conditions of the feed. Each one becomes a part of the SQL WHERE clause. */
 public final class CompanyFilters {
 
 	private CompanyFilters() {
@@ -22,7 +21,6 @@ public final class CompanyFilters {
 	}
 
 	public static Specification<Company> nameContains(String text) {
-		// Escaping makes % and _ ordinary characters instead of wildcards
 		String pattern = "%" + EscapeCharacter.DEFAULT.escape(text.toLowerCase(Locale.ROOT)) + "%";
 		return (company, query, builder) -> builder.like(builder.lower(company.get("name")), pattern,
 				EscapeCharacter.DEFAULT.getEscapeCharacter());

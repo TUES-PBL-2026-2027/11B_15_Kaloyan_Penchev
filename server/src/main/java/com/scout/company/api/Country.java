@@ -1,6 +1,5 @@
 package com.scout.company.api;
 
-/** The countries Scout covers, ordered by name. The database stores the two-letter code. */
 public enum Country {
 
 	AL("Albania"),

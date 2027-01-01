@@ -1,5 +1,3 @@
--- Made-up companies for trying the API before the real import exists.
--- Loading the file again replaces them. To only remove them, run the two DELETE lines.
 BEGIN;
 
 DELETE FROM companies WHERE wikidata_id LIKE 'example-%';

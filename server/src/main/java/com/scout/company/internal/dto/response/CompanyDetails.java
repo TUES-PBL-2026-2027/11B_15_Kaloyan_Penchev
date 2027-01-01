@@ -5,7 +5,6 @@ import java.util.UUID;
 
 import com.scout.company.internal.entity.Company;
 
-/** Everything the company page shows. */
 public record CompanyDetails(UUID id, String name, String shortDescription, String logoUrl, Short foundedYear,
 		CodeAndName country, CityReference city, List<CodeAndName> sectors, String websiteUrl, String linkedinUrl) {
 
