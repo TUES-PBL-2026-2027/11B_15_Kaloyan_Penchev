@@ -1,0 +1,34 @@
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX schema: <http://schema.org/>
+SELECT ?company
+  (MIN(?englishName) AS ?nameEn) (MIN(?commonName) AS ?nameMul) (MIN(?text) AS ?description)
+  (MIN(?site) AS ?website) (MIN(?image) AS ?logo) (MIN(?linkedinId) AS ?linkedin)
+  (MIN(?year) AS ?foundedYear) (GROUP_CONCAT(DISTINCT ?code; SEPARATOR="|") AS ?countryCodes)
+  (GROUP_CONCAT(DISTINCT STR(?place); SEPARATOR="|") AS ?cities)
+  (GROUP_CONCAT(DISTINCT ?typeName; SEPARATOR="|") AS ?types)
+  (GROUP_CONCAT(DISTINCT ?industryName; SEPARATOR="|") AS ?industries)
+WHERE {
+  {
+    SELECT DISTINCT ?company ?code ?year ?site WHERE {
+      VALUES ?type { wd:Q4830453 wd:Q6881511 wd:Q783794 wd:Q129238 wd:Q1058914 wd:Q18388277 wd:Q1589009 }
+      VALUES (?country ?code) { {countries} }
+      ?company wdt:P31 ?type ; wdt:P571 ?founded ; wdt:P856 ?site ; wdt:P17 ?country .
+      BIND(YEAR(?founded) AS ?year)
+      FILTER(?year >= 2015)
+      MINUS { ?company wdt:P571 ?earlier . FILTER(YEAR(?earlier) < 2015) }
+      MINUS { ?company wdt:P576 ?closed }
+      MINUS { ?company wdt:P749 ?parent }
+    }
+  }
+  OPTIONAL { ?company rdfs:label ?englishName . FILTER(LANG(?englishName) = "en") }
+  OPTIONAL { ?company rdfs:label ?commonName . FILTER(LANG(?commonName) = "mul") }
+  OPTIONAL { ?company schema:description ?text . FILTER(LANG(?text) = "en") }
+  OPTIONAL { ?company wdt:P154 ?image }
+  OPTIONAL { ?company wdt:P4264 ?linkedinId }
+  OPTIONAL { ?company wdt:P159 ?place . ?place wdt:P625 ?position }
+  OPTIONAL { ?company wdt:P31 ?anyType . ?anyType rdfs:label ?typeName . FILTER(LANG(?typeName) = "en") }
+  OPTIONAL { ?company wdt:P452 ?industry . ?industry rdfs:label ?industryName . FILTER(LANG(?industryName) = "en") }
+}
+GROUP BY ?company

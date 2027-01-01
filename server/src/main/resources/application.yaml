@@ -14,3 +14,9 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+
+scout:
+  ingestion:
+    enabled: true
+    wikidata-url: https://qlever.dev/api/wikidata
+    minimum-companies: 5000
