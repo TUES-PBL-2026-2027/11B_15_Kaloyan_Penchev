@@ -23,6 +23,12 @@ public interface CompanyRepository extends Repository<Company, UUID>, JpaSpecifi
 
 	long count();
 
+	boolean existsByIdAndHiddenFalse(UUID id);
+
+	@Override
+	@EntityGraph(attributePaths = "city")
+	List<Company> findAll(Specification<Company> filter);
+
 	@Override
 	@EntityGraph(attributePaths = "city")
 	Page<Company> findAll(Specification<Company> filter, Pageable pageable);

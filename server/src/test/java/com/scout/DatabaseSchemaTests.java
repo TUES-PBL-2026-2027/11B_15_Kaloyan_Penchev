@@ -28,7 +28,7 @@ class DatabaseSchemaTests {
 		assertThat(tables).containsExactlyInAnyOrder("flyway_schema_history",
 				"users", "user_profiles", "auth_tokens", "refresh_sessions",
 				"cities", "companies", "company_sectors",
-				"user_interests", "company_follows",
+				"company_follows",
 				"ai_conversations", "ai_messages",
 				"email_notifications");
 	}
@@ -85,7 +85,6 @@ class DatabaseSchemaTests {
 		jdbc.update("INSERT INTO user_profiles (user_id, first_name, last_name) VALUES (?, 'Ana', 'Ivanova')", user);
 		jdbc.update("INSERT INTO auth_tokens (user_id, purpose, token_digest, expires_at) VALUES (?, 'X', 'x', now())", user);
 		jdbc.update("INSERT INTO refresh_sessions (user_id, token_hash, expires_at) VALUES (?, 'x', now())", user);
-		jdbc.update("INSERT INTO user_interests (user_id, type, value) VALUES (?, 'COUNTRY', 'BG')", user);
 		follow(user, company);
 		UUID conversation = jdbc.queryForObject(
 				"INSERT INTO ai_conversations (user_id, title) VALUES (?, 'Chat') RETURNING id", UUID.class, user);
@@ -94,8 +93,8 @@ class DatabaseSchemaTests {
 
 		jdbc.update("DELETE FROM users WHERE id = ?", user);
 
-		for (String table : new String[] { "user_profiles", "auth_tokens", "refresh_sessions", "user_interests",
-				"company_follows", "ai_conversations" }) {
+		for (String table : new String[] { "user_profiles", "auth_tokens", "refresh_sessions", "company_follows",
+				"ai_conversations" }) {
 			assertThat(count(table, "user_id", user)).as(table).isZero();
 		}
 		assertThat(count("ai_messages", "conversation_id", conversation)).isZero();

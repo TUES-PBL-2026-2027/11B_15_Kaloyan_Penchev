@@ -10,7 +10,7 @@ import static org.mockito.Mockito.verify;
 import java.util.List;
 import java.util.Set;
 
-import com.scout.company.api.CompanyApi;
+import com.scout.company.api.CompanyImportApi;
 import com.scout.company.api.ImportResult;
 import com.scout.company.api.ImportedCity;
 import com.scout.company.api.ImportedCompany;
@@ -28,20 +28,20 @@ class ImportServiceTests {
 
 	private final WikidataClient wikidata = mock();
 
-	private final CompanyApi companyApi = mock();
+	private final CompanyImportApi companyImport = mock();
 
 	@Test
 	void savesValidCompaniesWithTheirCities() {
 		given(wikidata.fetchCompanies()).willReturn(List.of(VALID, INVALID));
 		given(wikidata.fetchCities(Set.of("Q64")))
 				.willReturn(List.of(new WikidataCity("Q64", "Berlin", "DE", "POINT(13.4 52.5)")));
-		given(companyApi.importCompanies(any(), any())).willReturn(new ImportResult(1, 0, 0));
+		given(companyImport.importCompanies(any(), any())).willReturn(new ImportResult(1, 0, 0));
 
 		importWithMinimum(1);
 
 		ArgumentCaptor<List<ImportedCity>> cities = ArgumentCaptor.captor();
 		ArgumentCaptor<List<ImportedCompany>> companies = ArgumentCaptor.captor();
-		verify(companyApi).importCompanies(cities.capture(), companies.capture());
+		verify(companyImport).importCompanies(cities.capture(), companies.capture());
 		assertThat(cities.getValue()).extracting(ImportedCity::name).containsExactly("Berlin");
 		assertThat(companies.getValue()).extracting(ImportedCompany::wikidataId).containsExactly("Q1");
 	}
@@ -54,7 +54,7 @@ class ImportServiceTests {
 
 		importWithMinimum(2);
 
-		verify(companyApi, never()).importCompanies(any(), any());
+		verify(companyImport, never()).importCompanies(any(), any());
 	}
 
 	@Test
@@ -64,7 +64,7 @@ class ImportServiceTests {
 
 		importWithMinimum(1);
 
-		verify(companyApi, never()).importCompanies(any(), any());
+		verify(companyImport, never()).importCompanies(any(), any());
 	}
 
 	@Test
@@ -73,11 +73,11 @@ class ImportServiceTests {
 
 		importWithMinimum(1);
 
-		verify(companyApi, never()).importCompanies(any(), any());
+		verify(companyImport, never()).importCompanies(any(), any());
 	}
 
 	private void importWithMinimum(int minimumCompanies) {
-		new ImportService(wikidata, companyApi, minimumCompanies).importCompanies();
+		new ImportService(wikidata, companyImport, minimumCompanies).importCompanies();
 	}
 
 	private static WikidataCompany company(String id, String website) {

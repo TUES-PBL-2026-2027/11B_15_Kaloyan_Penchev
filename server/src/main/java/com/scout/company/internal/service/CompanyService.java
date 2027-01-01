@@ -5,17 +5,20 @@ import static com.scout.company.internal.repository.CompanyFilters.inAnySector;
 import static com.scout.company.internal.repository.CompanyFilters.inCity;
 import static com.scout.company.internal.repository.CompanyFilters.nameContains;
 import static com.scout.company.internal.repository.CompanyFilters.visible;
+import static com.scout.company.internal.repository.CompanyFilters.withIds;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
+import com.scout.company.api.CodeAndNameResponse;
+import com.scout.company.api.CompanyApi;
+import com.scout.company.api.CompanySummaryResponse;
 import com.scout.company.api.Country;
 import com.scout.company.api.Sector;
 import com.scout.company.internal.dto.response.CityOnGlobeResponse;
-import com.scout.company.internal.dto.response.CodeAndNameResponse;
 import com.scout.company.internal.dto.response.CompanyDetailsResponse;
-import com.scout.company.internal.dto.response.CompanySummaryResponse;
 import com.scout.company.internal.dto.response.PageResponse;
 import com.scout.company.internal.entity.Company;
 import com.scout.company.internal.repository.CompanyRepository;
@@ -29,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
-public class CompanyService {
+public class CompanyService implements CompanyApi {
 
 	private static final Sort NEWEST_FIRST = Sort.by(Order.desc("foundedYear").nullsLast(), Order.asc("name"),
 			Order.asc("id"));
@@ -56,13 +59,29 @@ public class CompanyService {
 			filter = filter.and(inCity(cityId));
 		}
 		return PageResponse.of(companies.findAll(filter, PageRequest.of(page, size, NEWEST_FIRST))
-				.map(CompanySummaryResponse::of));
+				.map(CompanyMapper::toSummary));
 	}
 
 	public CompanyDetailsResponse getCompany(UUID id) {
 		return companies.findByIdAndHiddenFalse(id)
-				.map(CompanyDetailsResponse::of)
+				.map(CompanyMapper::toDetails)
 				.orElseThrow(() -> new NotFoundException("Company not found"));
+	}
+
+	@Override
+	public boolean isVisible(UUID id) {
+		return companies.existsByIdAndHiddenFalse(id);
+	}
+
+	@Override
+	public List<CompanySummaryResponse> findVisible(Collection<UUID> ids) {
+		return find(withIds(ids));
+	}
+
+	@Override
+	public List<CompanySummaryResponse> findInAnySectorOrCountry(Collection<Sector> sectors,
+			Collection<Country> countries) {
+		return find(inAnySector(sectors).or(inAnyCountry(countries)));
 	}
 
 	public List<CityOnGlobeResponse> getCities() {
@@ -75,6 +94,10 @@ public class CompanyService {
 
 	public List<CodeAndNameResponse> getCountries() {
 		return companies.findCountriesWithCompanies().stream().sorted().map(CodeAndNameResponse::of).toList();
+	}
+
+	private List<CompanySummaryResponse> find(Specification<Company> filter) {
+		return companies.findAll(visible().and(filter)).stream().map(CompanyMapper::toSummary).toList();
 	}
 
 }

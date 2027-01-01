@@ -1,7 +1,4 @@
-package com.scout.company.internal.dto.response;
-
-import com.scout.company.api.Country;
-import com.scout.company.api.Sector;
+package com.scout.company.api;
 
 public record CodeAndNameResponse(String code, String name) {
 

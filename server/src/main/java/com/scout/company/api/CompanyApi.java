@@ -1,11 +1,15 @@
 package com.scout.company.api;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 public interface CompanyApi {
 
-	boolean hasCompanies();
+	boolean isVisible(UUID id);
 
-	ImportResult importCompanies(List<ImportedCity> cities, List<ImportedCompany> companies);
+	List<CompanySummaryResponse> findVisible(Collection<UUID> ids);
+
+	List<CompanySummaryResponse> findInAnySectorOrCountry(Collection<Sector> sectors, Collection<Country> countries);
 
 }

@@ -54,7 +54,7 @@ Java checks the form of the data, the fixed lists (as enums) and the business ru
 
 ## 12. Countries and sectors
 
-Scout covers 45 European countries: the 27 EU members, the United Kingdom, Switzerland, Norway, Iceland, Liechtenstein, Albania, Andorra, Belarus, Bosnia and Herzegovina, Georgia, Kosovo, Moldova, Monaco, Montenegro, North Macedonia, San Marino, Serbia and Ukraine. The import, filters and interests all use the same lists. The sector "Other" cannot be chosen as an interest, because it says nothing about a company.
+Scout covers 45 European countries: the 27 EU members, the United Kingdom, Switzerland, Norway, Iceland, Liechtenstein, Albania, Andorra, Belarus, Bosnia and Herzegovina, Georgia, Kosovo, Moldova, Monaco, Montenegro, North Macedonia, San Marino, Serbia and Ukraine. The import and the filters use the same lists.
 
 ## 13. Imports never delete companies
 
@@ -139,3 +139,15 @@ Anyone can sign up with someone else's address, so a name could be used to send 
 ## 33. Email addresses use only plain characters
 
 Addresses with letters such as "š" are rejected. The mail library cannot send to them correctly and could deliver a code to a different address.
+
+## 34. Scout learns from follows
+
+Users do not choose interests in a form. The companies they follow already show what they like, and this stays up to date by itself. Until the first follow there are no recommendations, and the website suggests following a few companies.
+
+## 35. How recommendations are ranked
+
+Scout counts the sectors and countries of the followed companies. A company gets 2 points for every sector it shares with a followed company, and 1 point for every followed company from the same country, because a sector says more than a country. "Other" gives no points. The best 20 are shown, newest founded first when points are equal.
+
+## 36. How following works
+
+Following twice changes nothing. The list comes whole, newest follow first, so the website knows which follow buttons to mark. A hidden company leaves the list, but the follow is kept in case it is shown again.
