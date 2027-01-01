@@ -14,7 +14,7 @@ The goal is for Kaloyan to understand everything that is built. For each part of
 2. Agree on the scope, then build only that.
 3. Walk through the code and explain new concepts.
 4. Run it and test it together.
-5. Commit after Kaloyan has reviewed it.
+5. Kaloyan reviews the commits before the pull request.
 
 Rules:
 
@@ -30,7 +30,7 @@ Rules:
 - GitHub Flow: one short-lived branch per part, such as `feat/company-module`, merged through a pull request with a merge commit.
 - Conventional Commits: `type(scope): description`, such as `feat(company): add search by name`. Types: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`.
 - One logical change per commit, and the project still builds.
-- Commit, push and merge only with Kaloyan's approval.
+- Claude commits on feature branches without waiting for approval. Pushing, opening pull requests and merging need Kaloyan's approval.
 - Keep the default Claude attribution in commits and pull requests.
 - Tests pass before merging.
 - Never commit passwords, API keys or `.env`.
@@ -44,4 +44,9 @@ Rules:
 
 ## Commands
 
-Added once the project is set up.
+First time only: copy `.env.example` to `.env` and set a password.
+
+- Start the database: `docker compose up -d --wait` (from the repo root)
+- Stop the database: `docker compose down` (add `-v` only to delete all its data)
+- Run the server: `./gradlew bootRun` (from `server/`)
+- Build and test the server: `./gradlew build` (from `server/`, needs the database running)
