@@ -45,7 +45,7 @@ Rules:
 
 ## Commands
 
-First time only: copy `.env.example` to `.env` and set a password, using only letters, digits, `-` and `_`, without quotes.
+First time only: copy `.env.example` to `.env` and set a password, using only letters, digits, `-` and `_`, without quotes. Set `JWT_SECRET` to the output of `openssl rand -hex 32`.
 
 - Start the database: `docker compose up -d --wait` (from the repo root)
 - Stop the database: `docker compose down` (add `-v` only to delete all its data)

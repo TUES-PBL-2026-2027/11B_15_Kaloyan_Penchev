@@ -95,3 +95,27 @@ It runs every Monday at 03:00, and at startup when there are no companies. Every
 ## 22. Sectors are found by words
 
 Each sector has a list of words. They are searched in the company's industries, and in its description only if the industries match nothing. A company can have several sectors, and gets "Other" when nothing matches. On 2027-01-01 that was 18% of companies, mostly because Wikidata says nothing about what they do.
+
+## 23. Signing in uses two tokens
+
+The access token is a signed JWT that lasts 15 minutes and is sent with each request. The refresh token lasts 30 days in a cookie that page scripts cannot read, and only its hash is stored, so a session can be cancelled. The refresh token is not replaced on each use, because that causes problems with several open tabs.
+
+## 24. Codes instead of links
+
+Email verification and password reset both use a 6-digit code. It lasts 15 minutes and allows 5 tries. A new one can be requested once a minute and 10 times a day, so that a code cannot be guessed by asking for many. Verifying also needs the password, so nobody can prepare an account with someone else's email and their own password.
+
+## 25. Passwords and locking
+
+Passwords have at least 10 characters and no other rules, and are stored as BCrypt hashes. Five wrong passwords lock the account for 15 minutes. Resetting the password unlocks it and signs out all devices.
+
+## 26. What we reveal about accounts
+
+Signing up says when an email is already registered, because otherwise people get stuck. Signing in and resetting a password do not. Signing up again replaces an account that was never verified.
+
+## 27. Everything needs signing in unless listed
+
+Public addresses are listed in `SecurityConfiguration`. A new endpoint is protected until it is added there.
+
+## 28. Users can delete their account
+
+They confirm with their password. The database then removes everything that belongs to the account.
