@@ -6,7 +6,7 @@ Statuses: not started, in progress, done.
 
 | Stage | Result | Status |
 |---|---|---|
-| 1. Setup | The server starts and connects to the database | Not started |
+| 1. Setup | The server starts and connects to the database | In progress |
 | 2. Database | All tables and indexes created by migrations | Not started |
 | 3. Backend | Six working modules, tested through the API | Not started |
 | 4. Frontend | The full application in the browser | Not started |
@@ -14,16 +14,16 @@ Statuses: not started, in progress, done.
 
 ## Stage 1: Setup
 
-### 1.1 Project setup (not started)
+### 1.1 Project setup (done)
 
 **Goal:** a Spring Boot server that connects to PostgreSQL.
 
-- [ ] Decide the Java and Spring Boot versions
-- [ ] Decide the folder structure
-- [ ] Decide how we run things during development
-- [ ] Create the Spring Boot project
-- [ ] Run PostgreSQL in Docker
-- [ ] Connect the server and Flyway to the database
+- [x] Decide the Java and Spring Boot versions
+- [x] Decide the folder structure
+- [x] Decide how we run things during development
+- [x] Create the Spring Boot project
+- [x] Run PostgreSQL in Docker
+- [x] Connect the server and Flyway to the database
 
 **Done when:** the server starts, connects to the database, and Flyway runs without errors.
 
@@ -41,11 +41,11 @@ Statuses: not started, in progress, done.
 
 **2. Database:** Flyway migrations for the tables, constraints and indexes.
 
-**3. Backend:** one module at a time: company, ingestion, auth, notification, personalization, AI. Endpoints are tried in Swagger UI and compared with the planned screens before a module is done.
+**3. Backend:** first a small GitHub Actions workflow that tests every pull request, then one module at a time: company, ingestion, auth, notification, personalization, AI. Endpoints are tried in Swagger UI and compared with the planned screens before a module is done.
 
 **4. Frontend:** layout and API client, then the screens.
 
-**5. Infrastructure:** client and server images, full Docker Compose, GitHub Actions, Kubernetes.
+**5. Infrastructure:** client and server images, full Docker Compose, image publishing, Kubernetes.
 
 ## Open questions
 

@@ -15,3 +15,15 @@ We do not squash branches when merging, so the history shows how each part was b
 ## 4. Conventional Commits
 
 Messages follow `type(scope): description`, which makes the history easy to read.
+
+## 5. Java 25, Spring Boot 4.2 and PostgreSQL 18
+
+Java 25 has long-term support, Spring Boot 4.2 is the current stable version, and PostgreSQL 18 matches the storage path in the architecture document.
+
+## 6. One repository
+
+The frontend, backend and infrastructure live in separate folders of the same repository, so one pull request can change them together.
+
+## 7. Only the database runs in Docker during development
+
+The server runs directly on the computer, which makes restarts and debugging faster. Scout's database uses port 5433 to avoid clashing with other PostgreSQL containers.
