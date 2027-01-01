@@ -103,18 +103,19 @@ Endpoints: `GET /api/companies`, `GET /api/companies/{id}`, `GET /api/cities`, `
 
 No endpoints.
 
-### 3.4 Auth module (not started)
+### 3.4 Auth module (done)
 
 **Goal:** accounts, sessions and profiles.
 
-- [ ] Registration and email verification
-- [ ] Sign in, sign out and session refresh
-- [ ] Account lock after too many wrong passwords
-- [ ] Password reset
-- [ ] Profile and digest setting
-- [ ] Failed sign-ins return 401 and forbidden actions 403, in the common error format
+- [x] Registration and email verification
+- [x] Sign in, sign out and session refresh
+- [x] Account lock after too many wrong passwords
+- [x] Password reset
+- [x] Profile and digest setting
+- [x] Account deletion
+- [x] Failed sign-ins return 401 and forbidden actions 403, in the common error format
 
-Endpoints: `POST /api/auth/...` (`register`, `verify`, `resend-code`, `login`, `refresh`, `logout`, `forgot-password`, `reset-password`), `GET` and `PATCH /api/profile`
+Endpoints: `POST /api/auth/...` (`register`, `verify`, `resend-code`, `login`, `refresh`, `logout`, `forgot-password`, `reset-password`), `GET`, `PATCH` and `DELETE /api/profile`
 
 ### 3.5 Notification module (not started)
 
@@ -123,6 +124,7 @@ Endpoints: `POST /api/auth/...` (`register`, `verify`, `resend-code`, `login`, `
 - [ ] Listen to events from the auth module
 - [ ] Send the emails and retry failures
 - [ ] Record each email without its text
+- [ ] Remove the address from these records when an account is deleted
 
 No endpoints.
 
@@ -152,7 +154,7 @@ Endpoints: `POST /api/assistant/messages`, `GET /api/assistant/conversations`, `
 
 **4. Frontend:** layout and API client, then the screens.
 
-**5. Infrastructure:** client and server images, full Docker Compose, image publishing, Kubernetes.
+**5. Infrastructure:** client and server images, full Docker Compose, a gateway that limits request size and how often one address can call `/api/auth`, image publishing, Kubernetes.
 
 ## Open questions
 

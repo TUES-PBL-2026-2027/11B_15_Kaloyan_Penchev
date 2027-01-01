@@ -5,5 +5,8 @@ spring:
     default-schema: test
 
 scout:
+  auth:
+    jwt-secret: only-for-tests-only-for-tests-only-for-tests
+
   ingestion:
     enabled: false

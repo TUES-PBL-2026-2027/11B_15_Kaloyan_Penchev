@@ -21,7 +21,7 @@ class ApiErrorFormatTests {
 
 	@Test
 	void unknownAddressesReturn404InTheCommonFormat() throws Exception {
-		mvc.perform(get("/api/does-not-exist"))
+		mvc.perform(get("/api/cities/does-not-exist"))
 				.andExpect(status().isNotFound())
 				.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
 				.andExpect(jsonPath("$.status").value(404));
