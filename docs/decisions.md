@@ -119,3 +119,19 @@ Public addresses are listed in `SecurityConfiguration`. A new endpoint is protec
 ## 28. Users can delete their account
 
 They confirm with their password. The database then removes everything that belongs to the account.
+
+## 29. Mailpit locally, Gmail later
+
+Mailpit runs next to the database, catches every email and shows it in the browser. When Scout is public, a separate Gmail account sends the real emails, because we have no domain of our own. Switching needs only different settings.
+
+## 30. Emails are sent in the background
+
+A request does not wait for its email. An email is sent only after the code is saved, and tried 3 times within about a minute. If the server restarts at that moment the email is lost, and the user asks for a new code.
+
+## 31. What we record about emails
+
+The address, type, status and last error, but never the code. Records are deleted after 30 days, or together with the account.
+
+## 32. Emails do not contain the person's name
+
+Anyone can sign up with someone else's address, so a name could be used to send them an unwanted message through Scout.
