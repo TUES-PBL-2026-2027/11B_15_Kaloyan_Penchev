@@ -2,7 +2,7 @@ CREATE TABLE cities (
     id           UUID          PRIMARY KEY DEFAULT gen_random_uuid(),
     wikidata_id  VARCHAR(20)   NOT NULL UNIQUE,
     name         VARCHAR(100)  NOT NULL,
-    country_code CHAR(2)       NOT NULL,
+    country_code VARCHAR(2)    NOT NULL,
     latitude     NUMERIC(8, 6) NOT NULL,
     longitude    NUMERIC(9, 6) NOT NULL
 );
@@ -17,7 +17,7 @@ CREATE TABLE companies (
     logo_url          VARCHAR(500),
     linkedin_url      VARCHAR(500),
     founded_year      SMALLINT,
-    country_code      CHAR(2)      NOT NULL,
+    country_code      VARCHAR(2)   NOT NULL,
     city_id           UUID         REFERENCES cities (id) ON DELETE SET NULL,
     is_hidden         BOOLEAN      NOT NULL DEFAULT FALSE,
     is_locked         BOOLEAN      NOT NULL DEFAULT FALSE,
