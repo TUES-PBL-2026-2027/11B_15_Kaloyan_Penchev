@@ -154,7 +154,7 @@ Endpoints: `POST /api/assistant/messages`, `GET /api/assistant/conversations`, `
 
 **4. Frontend:** layout and API client, then the screens.
 
-**5. Infrastructure:** client and server images, full Docker Compose, sending emails through Gmail over an encrypted connection, a gateway that limits request size and how often one address can call `/api/auth`, image publishing, Kubernetes.
+**5. Infrastructure:** client and server images, full Docker Compose, sending emails through Gmail over an encrypted connection, a shutdown that does not wait long for unsent emails, a gateway that limits request size and how often one address can call `/api/auth`, image publishing, Kubernetes.
 
 ## Open questions
 
