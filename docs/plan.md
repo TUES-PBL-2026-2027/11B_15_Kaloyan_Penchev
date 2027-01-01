@@ -62,6 +62,7 @@ The official Wikidata query service timed out on Europe-wide queries. QLever, a 
 | How is Wikidata data fetched, filtered and saved? | Ingestion module |
 | How are sectors assigned? | Ingestion module |
 | How do we keep the first import out of the weekly digest? | Personalization module |
+| Which AI provider do we use? Gemini's terms require users to be 18 or older, and billing for apps offered in the EU. | AI module |
 | Which routes do email verification and password reset use? | Frontend stage |
 | Which gateway software do we use? | Infrastructure stage |
 | Where is Scout hosted publicly? | After the platform is finished |
