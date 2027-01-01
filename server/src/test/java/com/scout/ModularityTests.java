@@ -14,7 +14,7 @@ class ModularityTests {
 	}
 
 	@Test
-	void modulesExposeNothingOutsideTheirApiPackage() {
+	void modulesExposeNothingDirectlyInTheirOwnPackage() {
 		noClasses().that().resideInAPackage("com.scout.*").and().resideOutsideOfPackage("com.scout.shared")
 				.should().bePublic()
 				.allowEmptyShould(true)

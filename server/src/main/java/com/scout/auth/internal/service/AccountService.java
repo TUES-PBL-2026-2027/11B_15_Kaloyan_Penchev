@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.scout.auth.api.event.CodePurpose;
+import com.scout.auth.event.CodePurpose;
 import com.scout.auth.internal.dto.request.RegisterRequest;
 import com.scout.auth.internal.dto.request.ResetPasswordRequest;
 import com.scout.auth.internal.dto.request.VerifyRequest;

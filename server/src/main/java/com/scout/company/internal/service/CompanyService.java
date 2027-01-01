@@ -12,10 +12,10 @@ import java.util.UUID;
 
 import com.scout.company.api.Country;
 import com.scout.company.api.Sector;
-import com.scout.company.internal.dto.response.CityOnGlobe;
-import com.scout.company.internal.dto.response.CodeAndName;
-import com.scout.company.internal.dto.response.CompanyDetails;
-import com.scout.company.internal.dto.response.CompanySummary;
+import com.scout.company.internal.dto.response.CityOnGlobeResponse;
+import com.scout.company.internal.dto.response.CodeAndNameResponse;
+import com.scout.company.internal.dto.response.CompanyDetailsResponse;
+import com.scout.company.internal.dto.response.CompanySummaryResponse;
 import com.scout.company.internal.dto.response.PageResponse;
 import com.scout.company.internal.entity.Company;
 import com.scout.company.internal.repository.CompanyRepository;
@@ -40,7 +40,7 @@ public class CompanyService {
 		this.companies = companies;
 	}
 
-	public PageResponse<CompanySummary> findCompanies(String search, List<Sector> sectors, List<Country> countries,
+	public PageResponse<CompanySummaryResponse> findCompanies(String search, List<Sector> sectors, List<Country> countries,
 			UUID cityId, int page, int size) {
 		Specification<Company> filter = visible();
 		if (search != null && !search.isBlank()) {
@@ -56,25 +56,25 @@ public class CompanyService {
 			filter = filter.and(inCity(cityId));
 		}
 		return PageResponse.of(companies.findAll(filter, PageRequest.of(page, size, NEWEST_FIRST))
-				.map(CompanySummary::of));
+				.map(CompanySummaryResponse::of));
 	}
 
-	public CompanyDetails getCompany(UUID id) {
+	public CompanyDetailsResponse getCompany(UUID id) {
 		return companies.findByIdAndHiddenFalse(id)
-				.map(CompanyDetails::of)
+				.map(CompanyDetailsResponse::of)
 				.orElseThrow(() -> new NotFoundException("Company not found"));
 	}
 
-	public List<CityOnGlobe> getCities() {
+	public List<CityOnGlobeResponse> getCities() {
 		return companies.findCitiesWithCompanies();
 	}
 
-	public List<CodeAndName> getSectors() {
-		return Arrays.stream(Sector.values()).map(CodeAndName::of).toList();
+	public List<CodeAndNameResponse> getSectors() {
+		return Arrays.stream(Sector.values()).map(CodeAndNameResponse::of).toList();
 	}
 
-	public List<CodeAndName> getCountries() {
-		return companies.findCountriesWithCompanies().stream().sorted().map(CodeAndName::of).toList();
+	public List<CodeAndNameResponse> getCountries() {
+		return companies.findCountriesWithCompanies().stream().sorted().map(CodeAndNameResponse::of).toList();
 	}
 
 }

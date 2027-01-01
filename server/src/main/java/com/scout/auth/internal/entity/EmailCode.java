@@ -4,7 +4,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.scout.auth.api.event.CodePurpose;
+import com.scout.auth.event.CodePurpose;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -14,7 +15,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "auth_tokens")
-public class AuthToken {
+public class EmailCode {
 
 	private static final int MAX_ATTEMPTS = 5;
 
@@ -29,7 +30,8 @@ public class AuthToken {
 	@Enumerated(EnumType.STRING)
 	private CodePurpose purpose;
 
-	private String tokenDigest;
+	@Column(name = "token_digest")
+	private String codeHash;
 
 	private int attemptCount;
 
@@ -39,19 +41,19 @@ public class AuthToken {
 
 	private Instant createdAt;
 
-	protected AuthToken() {
+	protected EmailCode() {
 	}
 
-	public AuthToken(UUID userId, CodePurpose purpose, String tokenDigest) {
+	public EmailCode(UUID userId, CodePurpose purpose, String codeHash) {
 		this.userId = userId;
 		this.purpose = purpose;
-		this.tokenDigest = tokenDigest;
+		this.codeHash = codeHash;
 		this.createdAt = Instant.now();
 		this.expiresAt = createdAt.plus(LIFETIME);
 	}
 
-	public String getTokenDigest() {
-		return tokenDigest;
+	public String getCodeHash() {
+		return codeHash;
 	}
 
 	public Instant getCreatedAt() {

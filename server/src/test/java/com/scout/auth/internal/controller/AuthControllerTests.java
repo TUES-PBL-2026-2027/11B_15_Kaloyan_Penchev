@@ -1,4 +1,4 @@
-package com.scout.auth;
+package com.scout.auth.internal.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasKey;
@@ -20,8 +20,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import com.jayway.jsonpath.JsonPath;
-import com.scout.auth.api.event.CodeCreated;
-import com.scout.auth.api.event.CodePurpose;
+import com.scout.auth.event.CodeCreated;
+import com.scout.auth.event.CodePurpose;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -49,7 +49,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @SpringBootTest
 @AutoConfigureMockMvc
 @RecordApplicationEvents
-class AuthApiTests {
+class AuthControllerTests {
 
 	private static final String EMAIL = "ana@example.com";
 

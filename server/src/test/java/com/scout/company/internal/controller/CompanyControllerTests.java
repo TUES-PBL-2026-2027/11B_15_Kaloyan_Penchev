@@ -1,4 +1,4 @@
-package com.scout.company;
+package com.scout.company.internal.controller;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
-class CompanyApiTests {
+class CompanyControllerTests {
 
 	@Autowired
 	private MockMvc mvc;

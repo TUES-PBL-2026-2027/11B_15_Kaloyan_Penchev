@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.scout.company.api.Country;
-import com.scout.company.internal.dto.response.CityOnGlobe;
+import com.scout.company.internal.dto.response.CityOnGlobeResponse;
 import com.scout.company.internal.entity.Company;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -31,13 +31,13 @@ public interface CompanyRepository extends Repository<Company, UUID>, JpaSpecifi
 	Optional<Company> findByIdAndHiddenFalse(UUID id);
 
 	@Query("""
-			select new com.scout.company.internal.dto.response.CityOnGlobe(
+			select new com.scout.company.internal.dto.response.CityOnGlobeResponse(
 				city.id, city.name, city.latitude, city.longitude, count(company))
 			from Company company join company.city city
 			where company.hidden = false
 			group by city.id, city.name, city.latitude, city.longitude
 			order by city.name, city.id""")
-	List<CityOnGlobe> findCitiesWithCompanies();
+	List<CityOnGlobeResponse> findCitiesWithCompanies();
 
 	@Query("select distinct company.country from Company company where company.hidden = false")
 	List<Country> findCountriesWithCompanies();
