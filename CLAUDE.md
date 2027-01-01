@@ -37,6 +37,20 @@ Rules:
 - Never commit passwords, API keys or `.env`.
 - Never edit a merged Flyway migration; add a new one.
 
+## Structure and names
+
+Each module in `server/src/main/java/com/scout/` has these folders, created only when needed:
+
+- `api/`: what other modules can call, such as `CompanyApi`
+- `event/`: what the module announces, named after what happened, such as `CodeCreated`
+- `internal/`: everything else, in `controller/`, `dto/request/`, `dto/response/`, `service/`, `repository/`, `entity/`, or a folder for a special job such as `security/`
+
+Rules:
+
+- Folder names are singular.
+- Names end with their role: `...Controller`, `...Service`, `...Repository`, `...Request`, `...Response`. Entities are named after the thing itself, such as `Company`. Helper classes say what they do, such as `SectorClassifier`.
+- Tests are named after the class they test, plus `Tests`, and sit in the same package. Tests of the whole server say what they check, such as `ModularityTests`.
+
 ## Documentation
 
 - Update the plan in the same branch as the work it describes.
