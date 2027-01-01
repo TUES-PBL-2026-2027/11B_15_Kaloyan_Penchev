@@ -71,3 +71,15 @@ The AI module has two tables, `ai_conversations` and `ai_messages`. Only signed-
 ## 16. Modules are used only through `api/`
 
 Each `api` package, and `api/event` if there is one, is marked with `@NamedInterface` in its `package-info.java`. Everything else goes into `internal/`. Tests fail if a module breaks this.
+
+## 17. How the company feed works
+
+The feed returns pages of 20 companies, 100 at most, with the newest founded first. Search finds any part of a name. Users can pick several sectors and countries, and one city: values of the same filter mean "or", different filters mean "and".
+
+## 18. Module interfaces grow when needed
+
+A module's `api` package gets a method only when another module needs it, so we do not guess.
+
+## 19. Tests use their own schema
+
+Tests run in the `test` schema of the same database, so they never touch the local data.

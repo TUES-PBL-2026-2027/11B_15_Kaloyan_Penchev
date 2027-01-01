@@ -79,16 +79,15 @@ The endpoints below are a first version and may change when we discuss each modu
 - [x] Swagger UI
 - [x] One common format for API errors
 
-### 3.2 Company module (not started)
+### 3.2 Company module (done)
 
 **Goal:** browse companies through the API.
 
-- [ ] Lists of sectors and countries
-- [ ] Feed with pages, search by name, and filters by sector, country and city
-- [ ] Company page
-- [ ] Cities with their number of companies, for the globe
-- [ ] Invalid page numbers and sizes return 400
-- [ ] `CompanyApi` for the other modules
+- [x] Lists of sectors and countries
+- [x] Feed with pages, search by name, and filters by sector, country and city
+- [x] Company page
+- [x] Cities with their number of companies, for the globe
+- [x] Invalid page numbers and sizes return 400
 
 Endpoints: `GET /api/companies`, `GET /api/companies/{id}`, `GET /api/cities`, `GET /api/sectors`, `GET /api/countries`
 
@@ -99,7 +98,7 @@ Endpoints: `GET /api/companies`, `GET /api/companies/{id}`, `GET /api/cities`, `
 - [ ] Fetch companies and cities from Wikidata
 - [ ] Apply the startup rule and check the values
 - [ ] Assign sectors
-- [ ] Save through `CompanyApi`, skipping locked companies
+- [ ] Save through a new `CompanyApi`, skipping locked companies
 - [ ] Run weekly, and publish an event when finished
 
 No endpoints.
