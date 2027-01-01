@@ -65,7 +65,7 @@ The official Wikidata query service timed out on Europe-wide queries. QLever, a 
 Each module is one part, built in the same order: entities and repositories, services, endpoints, tests. A module is done when:
 
 - its endpoints work in Swagger UI and its tests pass
-- other modules use only its `api/` package
+- other modules use only its `api/` and `event/` packages
 - its endpoints cover the screens that need them
 
 The endpoints below are a first version and may change when we discuss each module.

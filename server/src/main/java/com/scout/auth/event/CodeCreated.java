@@ -1,4 +1,4 @@
-package com.scout.auth.api.event;
+package com.scout.auth.event;
 
 import java.util.UUID;
 

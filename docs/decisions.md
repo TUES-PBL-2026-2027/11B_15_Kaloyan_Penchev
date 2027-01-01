@@ -68,9 +68,9 @@ It can search and explain, but not change data. Companies in its answers have a 
 
 The AI module has two tables, `ai_conversations` and `ai_messages`. Only signed-in users' chats are saved, and users can delete them.
 
-## 16. Modules are used only through `api/`
+## 16. Modules are used only through `api/` and `event/`
 
-Each `api` package, and `api/event` if there is one, is marked with `@NamedInterface` in its `package-info.java`. Everything else goes into `internal/`. Tests fail if a module breaks this.
+`api/` holds what other modules can call, and `event/` what the module announces. Both are marked with `@NamedInterface` in their `package-info.java`. Everything else goes into `internal/`. Tests fail if a module breaks this.
 
 ## 17. How the company feed works
 

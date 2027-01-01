@@ -5,10 +5,10 @@ import java.util.UUID;
 
 import com.scout.company.api.Country;
 import com.scout.company.api.Sector;
-import com.scout.company.internal.dto.response.CityOnGlobe;
-import com.scout.company.internal.dto.response.CodeAndName;
-import com.scout.company.internal.dto.response.CompanyDetails;
-import com.scout.company.internal.dto.response.CompanySummary;
+import com.scout.company.internal.dto.response.CityOnGlobeResponse;
+import com.scout.company.internal.dto.response.CodeAndNameResponse;
+import com.scout.company.internal.dto.response.CompanyDetailsResponse;
+import com.scout.company.internal.dto.response.CompanySummaryResponse;
 import com.scout.company.internal.dto.response.PageResponse;
 import com.scout.company.internal.service.CompanyService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -38,7 +38,7 @@ class CompanyController {
 
 	@GetMapping("/companies")
 	@Operation(summary = "Browse companies, newest first. All filters are optional")
-	PageResponse<CompanySummary> findCompanies(@RequestParam(required = false) String search,
+	PageResponse<CompanySummaryResponse> findCompanies(@RequestParam(required = false) String search,
 			@RequestParam(required = false) List<Sector> sector, @RequestParam(required = false) List<Country> country,
 			@RequestParam(required = false) UUID cityId, @RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "20") int size) {
@@ -52,25 +52,25 @@ class CompanyController {
 
 	@GetMapping("/companies/{id}")
 	@Operation(summary = "Get one company")
-	CompanyDetails getCompany(@PathVariable UUID id) {
+	CompanyDetailsResponse getCompany(@PathVariable UUID id) {
 		return service.getCompany(id);
 	}
 
 	@GetMapping("/cities")
 	@Operation(summary = "List the cities that have companies, for the globe")
-	List<CityOnGlobe> getCities() {
+	List<CityOnGlobeResponse> getCities() {
 		return service.getCities();
 	}
 
 	@GetMapping("/sectors")
 	@Operation(summary = "List all sectors")
-	List<CodeAndName> getSectors() {
+	List<CodeAndNameResponse> getSectors() {
 		return service.getSectors();
 	}
 
 	@GetMapping("/countries")
 	@Operation(summary = "List the countries that have companies")
-	List<CodeAndName> getCountries() {
+	List<CodeAndNameResponse> getCountries() {
 		return service.getCountries();
 	}
 

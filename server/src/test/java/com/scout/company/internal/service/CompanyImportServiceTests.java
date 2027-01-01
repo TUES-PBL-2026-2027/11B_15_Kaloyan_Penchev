@@ -1,4 +1,4 @@
-package com.scout.company;
+package com.scout.company.internal.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @Transactional
-class CompanyImportTests {
+class CompanyImportServiceTests {
 
 	private static final ImportedCity BERLIN = city("Q64", "Berlin");
 
