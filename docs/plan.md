@@ -60,7 +60,6 @@ The official Wikidata query service timed out on Europe-wide queries. QLever, a 
 | Question | Decide before |
 |---|---|
 | How is Wikidata data fetched, filtered and saved? | Ingestion module |
-| Which countries count as Europe (Russia, Turkey, Kazakhstan)? | Ingestion module |
 | How are sectors assigned? | Ingestion module |
 | How is a failed email retried if its content is not stored? | Database stage |
 | How do we keep the first import out of the weekly digest? | Personalization module |

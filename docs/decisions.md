@@ -33,9 +33,9 @@ The server runs directly on the computer, which makes restarts and debugging fas
 Wikidata has no useful "startup" label, so Scout includes a company if it:
 
 - was founded in 2015 or later and has not closed
-- is based in Europe
+- is based in Europe, not counting Russia, Turkey and Kazakhstan
 - has a company type such as business, enterprise, software company or startup, and is not a school, nonprofit or similar
 - has a website and a name
 - has no parent company
 
-On 2027-01-01 this matched about 6,900 companies.
+On 2027-01-01 this matched about 6,550 companies.
