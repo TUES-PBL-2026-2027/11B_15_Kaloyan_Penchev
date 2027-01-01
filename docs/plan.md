@@ -53,7 +53,7 @@ The official Wikidata query service timed out on Europe-wide queries. QLever, a 
 
 - [x] Auth: `users`, `user_profiles`, `auth_tokens`, `refresh_sessions`
 - [x] Company: `cities`, `companies`, `company_sectors`
-- [x] Personalization: `user_interests`, `company_follows`
+- [x] Personalization: `company_follows`
 - [x] AI: `ai_conversations`, `ai_messages`
 - [x] Notification: `email_notifications`
 - [x] Test the constraints
@@ -128,16 +128,15 @@ Endpoints: `POST /api/auth/...` (`register`, `verify`, `resend-code`, `login`, `
 
 No endpoints.
 
-### 3.6 Personalization module (not started)
+### 3.6 Personalization module (in progress)
 
 **Goal:** adapt Scout to each user.
 
-- [ ] Interests
-- [ ] Follow and unfollow
-- [ ] Recommendations
+- [x] Follow and unfollow
+- [x] Recommendations
 - [ ] Weekly digest, sent by the notification module after the import publishes an event
 
-Endpoints: `GET` and `PUT /api/interests`, `GET /api/follows`, `PUT` and `DELETE /api/follows/{companyId}`, `GET /api/recommendations`
+Endpoints: `GET /api/follows`, `PUT` and `DELETE /api/follows/{companyId}`, `GET /api/recommendations`
 
 ### 3.7 AI module (not started)
 
