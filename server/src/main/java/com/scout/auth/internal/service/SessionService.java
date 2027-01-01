@@ -55,15 +55,16 @@ public class SessionService {
 	}
 
 	public String refresh(String refreshToken) {
-		RefreshSession session = sessions.findByTokenHash(hash(refreshToken))
-				.filter(RefreshSession::isActive)
-				.orElseThrow(ProfileService::signedOut);
-		session.use();
+		String tokenHash = hash(refreshToken);
+		if (sessions.useActive(tokenHash, Instant.now()) == 0) {
+			throw ProfileService.signedOut();
+		}
+		RefreshSession session = sessions.findByTokenHash(tokenHash).orElseThrow(ProfileService::signedOut);
 		return accessTokens.create(session.getUserId());
 	}
 
 	public void logout(String refreshToken) {
-		sessions.findByTokenHash(hash(refreshToken)).ifPresent(RefreshSession::revoke);
+		sessions.revoke(hash(refreshToken), Instant.now());
 	}
 
 	private String createRefreshToken() {

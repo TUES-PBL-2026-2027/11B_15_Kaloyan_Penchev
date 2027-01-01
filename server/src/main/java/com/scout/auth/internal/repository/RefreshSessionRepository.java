@@ -16,6 +16,14 @@ public interface RefreshSessionRepository extends Repository<RefreshSession, UUI
 	RefreshSession save(RefreshSession session);
 
 	@Modifying
+	@Query("update RefreshSession session set session.lastUsedAt = :time where session.tokenHash = :tokenHash and session.revokedAt is null and session.expiresAt > :time")
+	int useActive(String tokenHash, Instant time);
+
+	@Modifying
+	@Query("update RefreshSession session set session.revokedAt = :time where session.tokenHash = :tokenHash and session.revokedAt is null")
+	void revoke(String tokenHash, Instant time);
+
+	@Modifying
 	@Query("update RefreshSession session set session.revokedAt = :time where session.userId = :userId and session.revokedAt is null")
 	void revokeAll(UUID userId, Instant time);
 

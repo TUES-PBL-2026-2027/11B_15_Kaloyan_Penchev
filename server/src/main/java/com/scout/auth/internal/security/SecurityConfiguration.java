@@ -6,6 +6,7 @@ import javax.crypto.spec.SecretKeySpec;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -21,6 +22,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -30,6 +33,8 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 class SecurityConfiguration {
 
 	private static final int MIN_SECRET_BYTES = 32;
+
+	private static final BearerTokenResolver ACCESS_TOKENS = new DefaultBearerTokenResolver();
 
 	private final SecretKey key;
 
@@ -57,6 +62,7 @@ class SecurityConfiguration {
 						.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(tokens -> tokens
+						.bearerTokenResolver(SecurityConfiguration::findAccessToken)
 						.jwt(jwt -> jwt.decoder(jwtDecoder()))
 						.authenticationEntryPoint(notSignedIn)
 						.accessDeniedHandler(forbidden))
@@ -66,6 +72,10 @@ class SecurityConfiguration {
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.csrf(AbstractHttpConfigurer::disable)
 				.build();
+	}
+
+	private static String findAccessToken(HttpServletRequest request) {
+		return request.getRequestURI().startsWith("/api/auth/") ? null : ACCESS_TOKENS.resolve(request);
 	}
 
 	@Bean

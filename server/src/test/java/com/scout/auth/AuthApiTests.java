@@ -14,6 +14,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import com.jayway.jsonpath.JsonPath;
 import com.scout.auth.api.event.CodeCreated;
@@ -39,6 +43,8 @@ import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -59,6 +65,9 @@ class AuthApiTests {
 
 	@Autowired
 	private JwtEncoder jwtEncoder;
+
+	@Autowired
+	private PlatformTransactionManager transactions;
 
 	@Autowired
 	private ApplicationEvents events;
@@ -271,6 +280,51 @@ class AuthApiTests {
 	}
 
 	@Test
+	void signingOutDuringARefreshStillEndsTheSession() throws Exception {
+		createVerifiedUser();
+		Cookie cookie = cookieOf(login(EMAIL, PASSWORD));
+
+		runDuring(() -> mvc.perform(post("/api/auth/refresh").cookie(cookie)).andExpect(status().isOk()),
+				() -> mvc.perform(post("/api/auth/logout").cookie(cookie)).andExpect(status().isNoContent()));
+
+		mvc.perform(post("/api/auth/refresh").cookie(cookie)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void resettingThePasswordDuringARefreshStillEndsTheSession() throws Exception {
+		createVerifiedUser();
+		Cookie cookie = cookieOf(login(EMAIL, PASSWORD));
+		forgotPassword(EMAIL);
+		String code = lastCode().code();
+
+		runDuring(() -> mvc.perform(post("/api/auth/refresh").cookie(cookie)).andExpect(status().isOk()),
+				() -> resetPassword(code).andExpect(status().isNoContent()));
+
+		mvc.perform(post("/api/auth/refresh").cookie(cookie)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void profileChangesAtTheSameTimeAreBothKept() throws Exception {
+		String token = signIn();
+
+		runDuring(() -> updateProfile(token, "{\"firstName\": \"Anna\"}").andExpect(status().isOk()),
+				() -> updateProfile(token, "{\"digestEnabled\": true}").andExpect(status().isOk()));
+
+		getProfile(token)
+				.andExpect(jsonPath("$.firstName").value("Anna"))
+				.andExpect(jsonPath("$.digestEnabled").value(true));
+	}
+
+	@Test
+	void anInvalidAccessTokenDoesNotBlockRefreshing() throws Exception {
+		createVerifiedUser();
+		Cookie cookie = cookieOf(login(EMAIL, PASSWORD));
+
+		mvc.perform(post("/api/auth/refresh").cookie(cookie).header(HttpHeaders.AUTHORIZATION, "Bearer made.up.token"))
+				.andExpect(status().isOk());
+	}
+
+	@Test
 	void forgotPasswordAnswersTheSameForUnknownEmails() throws Exception {
 		forgotPassword("unknown@example.com");
 
@@ -339,6 +393,23 @@ class AuthApiTests {
 		mvc.perform(get("/api/something-new")).andExpect(status().isUnauthorized());
 		mvc.perform(get("/api/sectors")).andExpect(status().isOk());
 		mvc.perform(get("/v3/api-docs")).andExpect(status().isOk());
+	}
+
+	private void runDuring(Callable<?> slowRequest, Callable<?> otherRequest) throws Exception {
+		try (var executor = Executors.newSingleThreadExecutor()) {
+			Future<?> other = new TransactionTemplate(transactions).execute(transaction -> {
+				try {
+					slowRequest.call();
+					Future<?> started = executor.submit(otherRequest);
+					Thread.sleep(500);
+					return started;
+				}
+				catch (Exception exception) {
+					throw new IllegalStateException(exception);
+				}
+			});
+			other.get(10, TimeUnit.SECONDS);
+		}
 	}
 
 	private ResultActions register(String email, String password) throws Exception {

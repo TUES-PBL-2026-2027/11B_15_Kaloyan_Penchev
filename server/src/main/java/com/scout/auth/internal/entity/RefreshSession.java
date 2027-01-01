@@ -45,18 +45,4 @@ public class RefreshSession {
 		return userId;
 	}
 
-	public boolean isActive() {
-		return revokedAt == null && expiresAt.isAfter(Instant.now());
-	}
-
-	public void use() {
-		lastUsedAt = Instant.now();
-	}
-
-	public void revoke() {
-		if (revokedAt == null) {
-			revokedAt = Instant.now();
-		}
-	}
-
 }
