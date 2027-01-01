@@ -1,5 +1,6 @@
 package com.scout.shared;
 
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,12 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler
 	ProblemDetail handleNotFound(NotFoundException exception) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+	}
+
+	/** Tomcat could not read the parameters, for example because of "%" without a code after it. */
+	@ExceptionHandler
+	ProblemDetail handleUnreadableParameters(InvalidParameterException exception) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "The request parameters are not encoded correctly");
 	}
 
 	/** The details go to the log only, because they could reveal how the server works. */
