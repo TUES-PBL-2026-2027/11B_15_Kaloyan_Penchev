@@ -1,7 +1,10 @@
 package com.scout.auth.internal.service;
 
+import java.util.List;
 import java.util.UUID;
 
+import com.scout.auth.api.AuthApi;
+import com.scout.auth.api.DigestSubscriber;
 import com.scout.auth.internal.dto.request.UpdateProfileRequest;
 import com.scout.auth.internal.dto.response.ProfileResponse;
 import com.scout.auth.internal.entity.UserProfile;
@@ -13,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @Transactional
-public class ProfileService {
+public class ProfileService implements AuthApi {
 
 	private final UserProfileRepository profiles;
 
@@ -38,6 +41,18 @@ public class ProfileService {
 			profile.setDigestEnabled(request.digestEnabled());
 		}
 		return ProfileResponse.of(profile);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<DigestSubscriber> findDigestSubscribers() {
+		return profiles.findDigestSubscribers();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public boolean wantsDigest(UUID userId) {
+		return profiles.existsByUserIdAndDigestEnabledTrue(userId);
 	}
 
 	static ResponseStatusException signedOut() {

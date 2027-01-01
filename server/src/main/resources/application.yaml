@@ -39,6 +39,7 @@ scout:
     enabled: true
     from: Scout <no-reply@scout.example>
     retry-delay: 15s
+    website-url: http://localhost:5173
 
   ingestion:
     enabled: true

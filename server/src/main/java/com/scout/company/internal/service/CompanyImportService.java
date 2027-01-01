@@ -1,7 +1,9 @@
 package com.scout.company.internal.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -9,10 +11,12 @@ import com.scout.company.api.CompanyImportApi;
 import com.scout.company.api.ImportResult;
 import com.scout.company.api.ImportedCity;
 import com.scout.company.api.ImportedCompany;
+import com.scout.company.event.CompaniesAdded;
 import com.scout.company.internal.entity.City;
 import com.scout.company.internal.entity.Company;
 import com.scout.company.internal.repository.CityRepository;
 import com.scout.company.internal.repository.CompanyRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,9 +27,12 @@ class CompanyImportService implements CompanyImportApi {
 
 	private final CityRepository cities;
 
-	CompanyImportService(CompanyRepository companies, CityRepository cities) {
+	private final ApplicationEventPublisher events;
+
+	CompanyImportService(CompanyRepository companies, CityRepository cities, ApplicationEventPublisher events) {
 		this.companies = companies;
 		this.cities = cities;
+		this.events = events;
 	}
 
 	@Override
@@ -40,15 +47,14 @@ class CompanyImportService implements CompanyImportApi {
 		Map<String, City> citiesByWikidataId = saveCities(importedCities);
 		Map<String, Company> existing = companies.findAll().stream()
 				.collect(Collectors.toMap(Company::getWikidataId, Function.identity()));
-		int added = 0;
+		List<UUID> addedIds = new ArrayList<>();
 		int refreshed = 0;
 		int locked = 0;
 		for (ImportedCompany imported : importedCompanies) {
 			City city = citiesByWikidataId.get(imported.cityWikidataId());
 			Company company = existing.get(imported.wikidataId());
 			if (company == null) {
-				companies.save(new Company(imported, city));
-				added++;
+				addedIds.add(companies.save(new Company(imported, city)).getId());
 			}
 			else if (company.isLocked()) {
 				locked++;
@@ -58,7 +64,11 @@ class CompanyImportService implements CompanyImportApi {
 				refreshed++;
 			}
 		}
-		return new ImportResult(added, refreshed, locked);
+		boolean firstImport = existing.isEmpty();
+		if (!firstImport && !addedIds.isEmpty()) {
+			events.publishEvent(new CompaniesAdded(addedIds));
+		}
+		return new ImportResult(addedIds.size(), refreshed, locked);
 	}
 
 	private Map<String, City> saveCities(List<ImportedCity> importedCities) {

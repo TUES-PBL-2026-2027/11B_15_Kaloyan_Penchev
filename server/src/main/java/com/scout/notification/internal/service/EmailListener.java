@@ -3,6 +3,8 @@ package com.scout.notification.internal.service;
 import com.scout.auth.event.AccountDeleted;
 import com.scout.auth.event.CodeCreated;
 import com.scout.notification.internal.entity.EmailType;
+import com.scout.personalization.event.DigestCreated;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
@@ -16,8 +18,11 @@ class EmailListener {
 
 	private final EmailService emails;
 
-	EmailListener(EmailService emails) {
+	private final String websiteUrl;
+
+	EmailListener(EmailService emails, @Value("${scout.notification.website-url}") String websiteUrl) {
 		this.emails = emails;
+		this.websiteUrl = websiteUrl;
 	}
 
 	@Async
@@ -29,6 +34,12 @@ class EmailListener {
 			case PASSWORD_RESET -> emails.send(event.userId(), event.email(), EmailType.PASSWORD_RESET,
 					EmailContent.forPasswordReset(event.code()));
 		}
+	}
+
+	@EventListener
+	void onDigestCreated(DigestCreated event) {
+		emails.send(event.userId(), event.email(), EmailType.WEEKLY_DIGEST,
+				EmailContent.forDigest(event.bestMatches(), event.moreMatches(), websiteUrl));
 	}
 
 	@EventListener

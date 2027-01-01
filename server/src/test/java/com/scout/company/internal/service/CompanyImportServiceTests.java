@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import com.scout.company.api.CompanyImportApi;
 import com.scout.company.api.Country;
@@ -14,15 +15,19 @@ import com.scout.company.api.ImportResult;
 import com.scout.company.api.ImportedCity;
 import com.scout.company.api.ImportedCompany;
 import com.scout.company.api.Sector;
+import com.scout.company.event.CompaniesAdded;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
+@RecordApplicationEvents
 @Transactional
 class CompanyImportServiceTests {
 
@@ -39,6 +44,9 @@ class CompanyImportServiceTests {
 	@Autowired
 	private JdbcTemplate jdbc;
 
+	@Autowired
+	private ApplicationEvents events;
+
 	@Test
 	void addsNewCompanies() {
 		assertThat(companyImport.hasCompanies()).isFalse();
@@ -51,6 +59,18 @@ class CompanyImportServiceTests {
 		assertThat(read("Q1")).containsEntry("name", "Lumipay").containsEntry("city", "Berlin")
 				.containsEntry("sectors", "AI,FINTECH").containsEntry("country_code", "DE");
 		assertThat(read("Q2")).containsEntry("city", null);
+	}
+
+	@Test
+	void announcesOnlyNewCompaniesAndNotTheFirstImport() {
+		importCompanies(company("Q1", "Lumipay", "Q64", Sector.FINTECH));
+		importCompanies(company("Q1", "Lumipay", "Q64", Sector.FINTECH));
+		assertThat(events.stream(CompaniesAdded.class)).isEmpty();
+
+		importCompanies(company("Q1", "Lumipay", "Q64", Sector.FINTECH), company("Q2", "Brightbot", null, Sector.AI));
+
+		assertThat(events.stream(CompaniesAdded.class))
+				.containsExactly(new CompaniesAdded(List.of((UUID) read("Q2").get("id"))));
 	}
 
 	@Test
