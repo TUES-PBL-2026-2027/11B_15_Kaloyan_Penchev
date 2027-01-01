@@ -1,6 +1,7 @@
 package com.scout.personalization.internal.service;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 import com.scout.auth.api.AuthApi;
 import com.scout.auth.api.DigestSubscriber;
@@ -23,6 +24,8 @@ class DigestService {
 
 	private static final int MAX_COMPANIES = 10;
 
+	private static final Pattern LINK = Pattern.compile("://|www\\.", Pattern.CASE_INSENSITIVE);
+
 	private final AuthApi auth;
 
 	private final CompanyApi companies;
@@ -41,15 +44,23 @@ class DigestService {
 	@Async
 	@TransactionalEventListener
 	void onCompaniesAdded(CompaniesAdded event) {
-		List<CompanySummaryResponse> added = companies.findVisible(event.companyIds());
+		List<CompanySummaryResponse> added = companies.findVisible(event.companyIds()).stream()
+				.filter(company -> !containsLink(company.name()) && !containsLink(company.shortDescription()))
+				.toList();
 		for (DigestSubscriber subscriber : auth.findDigestSubscribers()) {
 			try {
-				createDigest(subscriber, added);
+				if (auth.wantsDigest(subscriber.userId())) {
+					createDigest(subscriber, added);
+				}
 			}
 			catch (RuntimeException exception) {
 				log.error("The digest for user {} failed", subscriber.userId(), exception);
 			}
 		}
+	}
+
+	private static boolean containsLink(String text) {
+		return text != null && LINK.matcher(text).find();
 	}
 
 	private void createDigest(DigestSubscriber subscriber, List<CompanySummaryResponse> added) {

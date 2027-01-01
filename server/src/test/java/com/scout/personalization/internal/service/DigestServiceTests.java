@@ -45,6 +45,7 @@ class DigestServiceTests {
 	@BeforeEach
 	void mariaFollowsAGermanFintech() {
 		given(auth.findDigestSubscribers()).willReturn(List.of(MARIA));
+		given(auth.wantsDigest(any())).willReturn(true);
 		follow(MARIA, company("Followed", Country.DE, Sector.FINTECH));
 	}
 
@@ -80,6 +81,25 @@ class DigestServiceTests {
 	}
 
 	@Test
+	void sendsNothingToSomeoneWhoJustTurnedItOff() {
+		given(auth.wantsDigest(MARIA.userId())).willReturn(false);
+
+		add(company("German fintech", Country.DE, Sector.FINTECH));
+
+		verify(events, never()).publishEvent(any(Object.class));
+	}
+
+	@Test
+	void leavesOutCompaniesWhoseTextContainsALink() {
+		CompanySummaryResponse safe = company("German fintech", Country.DE, Sector.FINTECH);
+
+		add(company("Visit https://evil.example", Country.DE, Sector.FINTECH), safe,
+				company("Evil", "Sign in again at WWW.evil.example", Country.DE, Sector.FINTECH));
+
+		assertThat(created()).containsExactly(new DigestCreated(MARIA.userId(), MARIA.email(), List.of(safe), 0));
+	}
+
+	@Test
 	void oneFailureDoesNotStopTheOthers() {
 		given(auth.findDigestSubscribers()).willReturn(List.of(IVAN, MARIA));
 		given(follows.findCompanyIds(IVAN.userId())).willThrow(new IllegalStateException("broken"));
@@ -107,7 +127,11 @@ class DigestServiceTests {
 	}
 
 	private static CompanySummaryResponse company(String name, Country country, Sector sector) {
-		return new CompanySummaryResponse(UUID.randomUUID(), name, null, null, (short) 2020,
+		return company(name, null, country, sector);
+	}
+
+	private static CompanySummaryResponse company(String name, String description, Country country, Sector sector) {
+		return new CompanySummaryResponse(UUID.randomUUID(), name, description, null, (short) 2020,
 				CodeAndNameResponse.of(country), null, List.of(CodeAndNameResponse.of(sector)));
 	}
 

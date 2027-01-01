@@ -24,4 +24,6 @@ public interface UserProfileRepository extends Repository<UserProfile, UUID> {
 			order by user.createdAt, user.id""")
 	List<DigestSubscriber> findDigestSubscribers();
 
+	boolean existsByUserIdAndDigestEnabledTrue(UUID userId);
+
 }

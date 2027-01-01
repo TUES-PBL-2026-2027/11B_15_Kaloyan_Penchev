@@ -49,6 +49,12 @@ public class ProfileService implements AuthApi {
 		return profiles.findDigestSubscribers();
 	}
 
+	@Override
+	@Transactional(readOnly = true)
+	public boolean wantsDigest(UUID userId) {
+		return profiles.existsByUserIdAndDigestEnabledTrue(userId);
+	}
+
 	static ResponseStatusException signedOut() {
 		return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You need to sign in");
 	}
