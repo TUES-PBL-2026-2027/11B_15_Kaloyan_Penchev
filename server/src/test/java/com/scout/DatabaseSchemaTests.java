@@ -24,7 +24,7 @@ class DatabaseSchemaTests {
 	@Test
 	void migrationsCreateAllTables() {
 		var tables = jdbc.queryForList(
-				"SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'", String.class);
+				"SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()", String.class);
 
 		assertThat(tables).containsExactlyInAnyOrder("flyway_schema_history",
 				"users", "user_profiles", "auth_tokens", "refresh_sessions",
