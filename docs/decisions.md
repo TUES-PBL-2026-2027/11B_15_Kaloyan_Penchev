@@ -27,3 +27,15 @@ The frontend, backend and infrastructure live in separate folders of the same re
 ## 7. Only the database runs in Docker during development
 
 The server runs directly on the computer, which makes restarts and debugging faster. Scout's database uses port 5433 to avoid clashing with other PostgreSQL containers.
+
+## 8. What counts as a startup
+
+Wikidata has no useful "startup" label, so Scout includes a company if it:
+
+- was founded in 2015 or later and has not closed
+- is based in Europe
+- has a company type such as business, enterprise, software company or startup, and is not a school, nonprofit or similar
+- has a website and a name
+- has no parent company
+
+On 2027-01-01 this matched about 6,900 companies.

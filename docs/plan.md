@@ -6,7 +6,7 @@ Statuses: not started, in progress, done.
 
 | Stage | Result | Status |
 |---|---|---|
-| 1. Setup | The server starts and connects to the database | In progress |
+| 1. Setup | The server starts and connects to the database | Done |
 | 2. Database | All tables and indexes created by migrations | Not started |
 | 3. Backend | Six working modules, tested through the API | Not started |
 | 4. Frontend | The full application in the browser | Not started |
@@ -27,15 +27,23 @@ Statuses: not started, in progress, done.
 
 **Done when:** the server starts, connects to the database, and Flyway runs without errors.
 
-### 1.2 Wikidata check (not started)
+### 1.2 Wikidata check (done)
 
 **Goal:** know what company data is available before we create the tables.
 
-- [ ] Query European companies and see which fields are filled in
-- [ ] Decide what counts as a startup
-- [ ] Compare the results with the planned company tables
+- [x] Query European companies and see which fields are filled in
+- [x] Decide what counts as a startup
+- [x] Compare the results with the planned company tables
 
 **Done when:** the startup rule and any table changes are recorded in `decisions.md`.
+
+**Result:** the planned company tables need no changes. Of the companies that match the rule:
+
+- about 83% have a city, so the rest appear only in the feed
+- about a third have no industry, which makes assigning sectors harder
+- fewer than 10% have a logo, so the frontend needs a fallback
+
+The official Wikidata query service timed out on Europe-wide queries. QLever, a public copy, answered them in seconds but limits how much we can query per minute.
 
 ## Later stages
 
@@ -52,6 +60,7 @@ Statuses: not started, in progress, done.
 | Question | Decide before |
 |---|---|
 | How is Wikidata data fetched, filtered and saved? | Ingestion module |
+| Which countries count as Europe (Russia, Turkey, Kazakhstan)? | Ingestion module |
 | How are sectors assigned? | Ingestion module |
 | How is a failed email retried if its content is not stored? | Database stage |
 | How do we keep the first import out of the weekly digest? | Personalization module |
