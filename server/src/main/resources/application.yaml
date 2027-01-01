@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: scout
+
+  config:
+    # Reads the local settings when the server runs outside Docker
+    import: optional:file:../.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    # Flyway creates the tables; Hibernate only checks that they match the entities
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
