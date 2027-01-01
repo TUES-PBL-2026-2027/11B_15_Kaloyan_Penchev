@@ -83,7 +83,6 @@ class AuthControllerTests {
 
 		CodeCreated event = lastCode();
 		assertThat(event.email()).isEqualTo(EMAIL);
-		assertThat(event.firstName()).isEqualTo("Ana");
 		assertThat(event.purpose()).isEqualTo(CodePurpose.EMAIL_VERIFICATION);
 		assertThat(event.code()).matches("\\d{6}");
 		assertThat(jdbc.queryForObject("SELECT password_hash FROM users", String.class)).startsWith("$2")

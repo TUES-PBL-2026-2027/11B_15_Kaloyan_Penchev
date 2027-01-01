@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.scout.auth.event.AccountDeleted;
 import com.scout.auth.event.CodePurpose;
 import com.scout.auth.internal.dto.request.RegisterRequest;
 import com.scout.auth.internal.dto.request.ResetPasswordRequest;
@@ -13,6 +14,7 @@ import com.scout.auth.internal.entity.UserProfile;
 import com.scout.auth.internal.repository.RefreshSessionRepository;
 import com.scout.auth.internal.repository.UserProfileRepository;
 import com.scout.auth.internal.repository.UserRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,13 +34,16 @@ public class AccountService {
 
 	private final CodeService codes;
 
+	private final ApplicationEventPublisher events;
+
 	AccountService(UserRepository users, UserProfileRepository profiles, RefreshSessionRepository sessions,
-			PasswordService passwords, CodeService codes) {
+			PasswordService passwords, CodeService codes, ApplicationEventPublisher events) {
 		this.users = users;
 		this.profiles = profiles;
 		this.sessions = sessions;
 		this.passwords = passwords;
 		this.codes = codes;
+		this.events = events;
 	}
 
 	@Transactional
@@ -108,6 +113,7 @@ public class AccountService {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Wrong password");
 		}
 		users.delete(user);
+		events.publishEvent(new AccountDeleted(user.getEmail()));
 	}
 
 	private static ResponseStatusException wrongCode() {

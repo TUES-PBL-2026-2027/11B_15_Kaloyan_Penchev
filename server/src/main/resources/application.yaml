@@ -15,6 +15,14 @@ spring:
       ddl-auto: validate
     open-in-view: false
 
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+
   web:
     locale: en
     locale-resolver: fixed
@@ -26,6 +34,11 @@ logging:
 scout:
   auth:
     jwt-secret: ${JWT_SECRET}
+
+  notification:
+    enabled: true
+    from: Scout <no-reply@scout.example>
+    retry-delay: 15s
 
   ingestion:
     enabled: true

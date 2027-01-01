@@ -9,9 +9,7 @@ import com.scout.auth.event.CodeCreated;
 import com.scout.auth.event.CodePurpose;
 import com.scout.auth.internal.entity.EmailCode;
 import com.scout.auth.internal.entity.User;
-import com.scout.auth.internal.entity.UserProfile;
 import com.scout.auth.internal.repository.EmailCodeRepository;
-import com.scout.auth.internal.repository.UserProfileRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,16 +25,12 @@ class CodeService {
 
 	private final EmailCodeRepository codes;
 
-	private final UserProfileRepository profiles;
-
 	private final PasswordEncoder encoder;
 
 	private final ApplicationEventPublisher events;
 
-	CodeService(EmailCodeRepository codes, UserProfileRepository profiles, PasswordEncoder encoder,
-			ApplicationEventPublisher events) {
+	CodeService(EmailCodeRepository codes, PasswordEncoder encoder, ApplicationEventPublisher events) {
 		this.codes = codes;
-		this.profiles = profiles;
 		this.encoder = encoder;
 		this.events = events;
 	}
@@ -51,8 +45,7 @@ class CodeService {
 		}
 		String code = "%06d".formatted(random.nextInt(1_000_000));
 		codes.save(new EmailCode(user.getId(), purpose, encoder.encode(code)));
-		UserProfile profile = profiles.findByUserId(user.getId()).orElseThrow();
-		events.publishEvent(new CodeCreated(user.getId(), user.getEmail(), profile.getFirstName(), purpose, code));
+		events.publishEvent(new CodeCreated(user.getId(), user.getEmail(), purpose, code));
 		return true;
 	}
 
