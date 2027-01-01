@@ -20,6 +20,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import com.jayway.jsonpath.JsonPath;
+import com.scout.auth.event.AccountDeleted;
 import com.scout.auth.event.CodeCreated;
 import com.scout.auth.event.CodePurpose;
 import jakarta.servlet.http.Cookie;
@@ -83,7 +84,6 @@ class AuthControllerTests {
 
 		CodeCreated event = lastCode();
 		assertThat(event.email()).isEqualTo(EMAIL);
-		assertThat(event.firstName()).isEqualTo("Ana");
 		assertThat(event.purpose()).isEqualTo(CodePurpose.EMAIL_VERIFICATION);
 		assertThat(event.code()).matches("\\d{6}");
 		assertThat(jdbc.queryForObject("SELECT password_hash FROM users", String.class)).startsWith("$2")
@@ -92,7 +92,8 @@ class AuthControllerTests {
 	}
 
 	@ParameterizedTest
-	@CsvSource({ "ana, long enough password, email", "ana@example.com, short, password" })
+	@CsvSource({ "ana, long enough password, email", "šna@example.com, long enough password, email",
+			"ana@exämple.com, long enough password, email", "ana@example.com, short, password" })
 	void invalidFieldsReturn400AndAreNamed(String email, String password, String field) throws Exception {
 		register(email, password)
 				.andExpect(status().isBadRequest())
@@ -382,6 +383,7 @@ class AuthControllerTests {
 		deleteAccount(token, "wrong password").andExpect(status().isForbidden());
 		deleteAccount(token, PASSWORD).andExpect(status().isNoContent());
 
+		assertThat(events.stream(AccountDeleted.class)).containsExactly(new AccountDeleted(EMAIL));
 		for (String table : List.of("users", "user_profiles", "auth_tokens", "refresh_sessions")) {
 			assertThat(jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class)).as(table).isZero();
 		}

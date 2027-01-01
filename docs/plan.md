@@ -117,14 +117,14 @@ No endpoints.
 
 Endpoints: `POST /api/auth/...` (`register`, `verify`, `resend-code`, `login`, `refresh`, `logout`, `forgot-password`, `reset-password`), `GET`, `PATCH` and `DELETE /api/profile`
 
-### 3.5 Notification module (not started)
+### 3.5 Notification module (done)
 
 **Goal:** send verification and password reset emails.
 
-- [ ] Listen to events from the auth module
-- [ ] Send the emails and retry failures
-- [ ] Record each email without its text
-- [ ] Remove the address from these records when an account is deleted
+- [x] Listen to events from the auth module
+- [x] Send the emails and retry failures
+- [x] Record each email without its text
+- [x] Delete these records after 30 days, or when the account is deleted
 
 No endpoints.
 
@@ -154,7 +154,7 @@ Endpoints: `POST /api/assistant/messages`, `GET /api/assistant/conversations`, `
 
 **4. Frontend:** layout and API client, then the screens.
 
-**5. Infrastructure:** client and server images, full Docker Compose, a gateway that limits request size and how often one address can call `/api/auth`, image publishing, Kubernetes.
+**5. Infrastructure:** client and server images, full Docker Compose, sending emails through Gmail over an encrypted connection, a shutdown that does not wait long for unsent emails, a gateway that limits request size and how often one address can call `/api/auth`, image publishing, Kubernetes.
 
 ## Open questions
 

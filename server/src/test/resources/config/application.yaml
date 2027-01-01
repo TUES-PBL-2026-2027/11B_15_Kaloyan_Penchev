@@ -8,5 +8,9 @@ scout:
   auth:
     jwt-secret: only-for-tests-only-for-tests-only-for-tests
 
+  notification:
+    enabled: false
+    retry-delay: 1ms
+
   ingestion:
     enabled: false

@@ -61,9 +61,10 @@ Rules:
 
 First time only: copy `.env.example` to `.env` and set a password, using only letters, digits, `-` and `_`, without quotes. Set `JWT_SECRET` to the output of `openssl rand -hex 32`.
 
-- Start the database: `docker compose up -d --wait` (from the repo root)
-- Stop the database: `docker compose down` (add `-v` only to delete all its data)
+- Start the database and Mailpit: `docker compose up -d --wait` (from the repo root)
+- Stop them: `docker compose down` (add `-v` only to delete all its data)
 - Run the server: `./gradlew bootRun` (from `server/`)
 - Companies: the server imports them from Wikidata by itself when it starts with none, which takes about 10 seconds
 - Try the API: open http://localhost:8080/swagger-ui.html while the server runs
+- Read the emails Scout sends: open http://localhost:8025 (Mailpit catches them, nothing reaches a real address)
 - Build and test the server: `./gradlew build` (from `server/`, needs the database running)
