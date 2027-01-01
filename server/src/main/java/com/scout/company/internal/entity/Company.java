@@ -62,10 +62,10 @@ public class Company {
 	@BatchSize(size = 100)
 	private Set<Sector> sectors = new HashSet<>();
 
-	@Column(name = "is_hidden")
+	@Column(name = "is_hidden", updatable = false)
 	private boolean hidden;
 
-	@Column(name = "is_locked")
+	@Column(name = "is_locked", updatable = false)
 	private boolean locked;
 
 	@CreationTimestamp

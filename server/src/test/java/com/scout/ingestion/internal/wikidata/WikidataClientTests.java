@@ -58,18 +58,18 @@ class WikidataClientTests {
 					"nameMul": {"type": "literal", "value": "Other name"},
 					"website": {"type": "uri", "value": "https://lumipay.com"},
 					"foundedYear": {"type": "literal", "value": "2020"},
-					"countryCode": {"type": "literal", "value": "DE"},
-					"city": {"type": "uri", "value": "http://www.wikidata.org/entity/Q64"},
+					"countryCodes": {"type": "literal", "value": "FR|DE"},
+					"cities": {"type": "literal", "value": "http://www.wikidata.org/entity/Q64"},
 					"types": {"type": "literal", "value": ""}
 				}, {
 					"company": {"type": "uri", "value": "http://www.wikidata.org/entity/Q2"},
-					"nameMul": {"type": "literal", "value": "Brightbot"}
+					"nameMul": {"type": "literal", "value": "Bright\\u0000bot"}
 				}]}}""";
 
 		List<WikidataCompany> companies = client.fetchCompanies();
 
 		assertThat(companies.getFirst()).isEqualTo(new WikidataCompany("Q1", "Lumipay", null, "https://lumipay.com",
-				null, null, "2020", "DE", "Q64", null, null));
+				null, null, "2020", List.of("DE", "FR"), List.of("Q64"), null, null));
 		assertThat(companies.getLast().name()).isEqualTo("Brightbot");
 		assertThat(receivedQuery).contains("(wd:Q219 \"BG\")").doesNotContain("{countries}");
 	}

@@ -4,7 +4,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.Year;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -45,31 +48,58 @@ final class ImportMapper {
 	private ImportMapper() {
 	}
 
-	static Optional<ImportedCompany> toCompany(WikidataCompany company) {
+	static Optional<ImportedCompany> toCompany(WikidataCompany company, Map<String, ImportedCity> citiesById) {
 		if (company.types() != null && EXCLUDED_TYPES.matcher(company.types()).find()) {
 			return Optional.empty();
 		}
 		String domain = domainOf(company.website());
-		int foundedYear = Integer.parseInt(company.foundedYear());
-		if (domain == null || foundedYear < FIRST_YEAR || foundedYear > Year.now().getValue()
-				|| !fits(company.name(), MAX_COMPANY_NAME)) {
+		if (domain == null || !fits(company.name(), MAX_COMPANY_NAME) || company.countryCodes().isEmpty()
+				|| !isAllowedYear(company.foundedYear())) {
 			return Optional.empty();
 		}
-		String cityId = company.cityId() == null || WikidataCountries.contains(company.cityId()) ? null
-				: company.cityId();
+		ImportedCity city = findCity(company, citiesById);
 		return Optional.of(new ImportedCompany(company.id(), domain, company.name(), shorten(company.description()),
-				company.website(), logoUrl(company.logo()), linkedinUrl(company.linkedin()), (short) foundedYear,
-				Country.valueOf(company.countryCode()), cityId,
+				company.website(), logoUrl(company.logo()), linkedinUrl(company.linkedin()),
+				Short.parseShort(company.foundedYear()), findCountry(company, city),
+				city == null ? null : city.wikidataId(),
 				SectorClassifier.classify(company.industries(), company.description())));
 	}
 
 	static Optional<ImportedCity> toCity(WikidataCity city) {
 		Matcher position = POSITION.matcher(city.position());
-		if (!fits(city.name(), MAX_CITY_NAME) || !position.matches()) {
+		if (WikidataCountries.contains(city.id()) || !fits(city.name(), MAX_CITY_NAME) || !position.matches()) {
 			return Optional.empty();
 		}
 		return Optional.of(new ImportedCity(city.id(), city.name(), Country.valueOf(city.countryCode()),
 				coordinate(position.group(2)), coordinate(position.group(1))));
+	}
+
+	private static boolean isAllowedYear(String year) {
+		if (year == null || !year.matches("\\d{4}")) {
+			return false;
+		}
+		int number = Integer.parseInt(year);
+		return number >= FIRST_YEAR && number <= Year.now().getValue();
+	}
+
+	private static ImportedCity findCity(WikidataCompany company, Map<String, ImportedCity> citiesById) {
+		List<ImportedCity> cities = company.cityIds().stream()
+				.map(citiesById::get)
+				.filter(Objects::nonNull)
+				.toList();
+		return cities.stream()
+				.filter(city -> isInCountryOf(company, city))
+				.findFirst()
+				.orElse(cities.isEmpty() ? null : cities.getFirst());
+	}
+
+	private static Country findCountry(WikidataCompany company, ImportedCity city) {
+		return city != null && isInCountryOf(company, city) ? city.country()
+				: Country.valueOf(company.countryCodes().getFirst());
+	}
+
+	private static boolean isInCountryOf(WikidataCompany company, ImportedCity city) {
+		return company.countryCodes().contains(city.country().name());
 	}
 
 	private static String domainOf(String website) {
@@ -93,7 +123,12 @@ final class ImportMapper {
 		if (id == null) {
 			return null;
 		}
-		String url = "https://www.linkedin.com/company/" + UriUtils.encodePathSegment(id, StandardCharsets.UTF_8);
+		String name = id.replaceFirst("^.*company/", "").replaceFirst("[/?#].*$", "");
+		if (name.isEmpty() || name.endsWith(":")) {
+			return null;
+		}
+		String url = "https://www.linkedin.com/company/"
+				+ UriUtils.encodePathSegment(name, StandardCharsets.UTF_8);
 		return fits(url, MAX_URL) ? url : null;
 	}
 

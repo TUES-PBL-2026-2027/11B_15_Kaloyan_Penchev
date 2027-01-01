@@ -5,7 +5,8 @@ PREFIX schema: <http://schema.org/>
 SELECT ?company
   (MIN(?englishName) AS ?nameEn) (MIN(?commonName) AS ?nameMul) (MIN(?text) AS ?description)
   (MIN(?site) AS ?website) (MIN(?image) AS ?logo) (MIN(?linkedinId) AS ?linkedin)
-  (MIN(?year) AS ?foundedYear) (MIN(?code) AS ?countryCode) (MIN(?place) AS ?city)
+  (MIN(?year) AS ?foundedYear) (GROUP_CONCAT(DISTINCT ?code; SEPARATOR="|") AS ?countryCodes)
+  (GROUP_CONCAT(DISTINCT STR(?place); SEPARATOR="|") AS ?cities)
   (GROUP_CONCAT(DISTINCT ?typeName; SEPARATOR="|") AS ?types)
   (GROUP_CONCAT(DISTINCT ?industryName; SEPARATOR="|") AS ?industries)
 WHERE {
@@ -16,6 +17,7 @@ WHERE {
       ?company wdt:P31 ?type ; wdt:P571 ?founded ; wdt:P856 ?site ; wdt:P17 ?country .
       BIND(YEAR(?founded) AS ?year)
       FILTER(?year >= 2015)
+      MINUS { ?company wdt:P571 ?earlier . FILTER(YEAR(?earlier) < 2015) }
       MINUS { ?company wdt:P576 ?closed }
       MINUS { ?company wdt:P749 ?parent }
     }

@@ -49,6 +49,8 @@ class ImportServiceTests {
 	@Test
 	void savesNothingWhenThereAreTooFewCompanies() {
 		given(wikidata.fetchCompanies()).willReturn(List.of(VALID, INVALID));
+		given(wikidata.fetchCities(Set.of("Q64")))
+				.willReturn(List.of(new WikidataCity("Q64", "Berlin", "DE", "POINT(13.4 52.5)")));
 
 		importWithMinimum(2);
 
@@ -79,7 +81,8 @@ class ImportServiceTests {
 	}
 
 	private static WikidataCompany company(String id, String website) {
-		return new WikidataCompany(id, "Name", null, website, null, null, "2020", "DE", "Q64", null, null);
+		return new WikidataCompany(id, "Name", null, website, null, null, "2020", List.of("DE"), List.of("Q64"), null,
+				null);
 	}
 
 }

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +37,8 @@ public class WikidataClient {
 		return run(query).stream()
 				.map(row -> new WikidataCompany(id(row, "company"), name(row), text(row, "description"),
 						text(row, "website"), text(row, "logo"), text(row, "linkedin"), text(row, "foundedYear"),
-						text(row, "countryCode"), id(row, "city"), text(row, "types"), text(row, "industries")))
+						list(row, "countryCodes"), list(row, "cities").stream().map(WikidataClient::idOf).sorted().toList(),
+						text(row, "types"), text(row, "industries")))
 				.toList();
 	}
 
@@ -80,13 +82,25 @@ public class WikidataClient {
 	}
 
 	private static String id(Map<String, SparqlResponse.Value> row, String column) {
-		String address = text(row, column);
-		return address == null ? null : address.substring(address.lastIndexOf('/') + 1);
+		return idOf(text(row, column));
+	}
+
+	private static String idOf(String address) {
+		return address.substring(address.lastIndexOf('/') + 1);
+	}
+
+	private static List<String> list(Map<String, SparqlResponse.Value> row, String column) {
+		String values = text(row, column);
+		return values == null ? List.of() : Arrays.stream(values.split("\\|")).sorted().toList();
 	}
 
 	private static String text(Map<String, SparqlResponse.Value> row, String column) {
 		SparqlResponse.Value value = row.get(column);
-		return value == null || value.value() == null || value.value().isBlank() ? null : value.value().strip();
+		if (value == null || value.value() == null) {
+			return null;
+		}
+		String text = value.value().replace("\0", "").strip();
+		return text.isEmpty() ? null : text;
 	}
 
 }

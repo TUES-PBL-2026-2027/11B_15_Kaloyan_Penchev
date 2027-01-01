@@ -79,6 +79,17 @@ class CompanyImportTests {
 	}
 
 	@Test
+	void doesNotUndoHidingAndLockingDuringTheImport() {
+		importCompanies(company("Q1", "Lumipay", "Q64", Sector.FINTECH));
+		entityManager.createQuery("from Company").getResultList();
+		jdbc.update("UPDATE companies SET is_hidden = TRUE, is_locked = TRUE");
+
+		importCompanies(company("Q1", "Lumipay Group", "Q64", Sector.FINTECH));
+
+		assertThat(read("Q1")).containsEntry("is_hidden", true).containsEntry("is_locked", true);
+	}
+
+	@Test
 	void keepsCompaniesThatAreNoLongerImported() {
 		importCompanies(company("Q1", "Lumipay", "Q64", Sector.FINTECH));
 

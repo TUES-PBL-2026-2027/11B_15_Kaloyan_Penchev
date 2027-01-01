@@ -1,9 +1,11 @@
 package com.scout.ingestion.internal.service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.scout.company.api.CompanyApi;
@@ -11,6 +13,7 @@ import com.scout.company.api.ImportResult;
 import com.scout.company.api.ImportedCity;
 import com.scout.company.api.ImportedCompany;
 import com.scout.ingestion.internal.wikidata.WikidataClient;
+import com.scout.ingestion.internal.wikidata.WikidataCompany;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,12 +40,14 @@ class ImportService {
 	void importCompanies() {
 		log.info("Company import started");
 		try {
-			List<ImportedCompany> companies = wikidata.fetchCompanies().stream()
-					.map(ImportMapper::toCompany)
+			List<WikidataCompany> found = wikidata.fetchCompanies();
+			Map<String, ImportedCity> citiesById = fetchCities(found);
+			List<ImportedCompany> companies = found.stream()
+					.map(company -> ImportMapper.toCompany(company, citiesById))
 					.flatMap(Optional::stream)
 					.toList();
 			requireEnough(companies);
-			ImportResult result = companyApi.importCompanies(fetchCities(companies), companies);
+			ImportResult result = companyApi.importCompanies(usedCities(companies, citiesById), companies);
 			log.info("Company import finished: {} added, {} refreshed, {} locked", result.added(), result.refreshed(),
 					result.locked());
 		}
@@ -51,19 +56,28 @@ class ImportService {
 		}
 	}
 
-	private List<ImportedCity> fetchCities(List<ImportedCompany> companies) {
+	private Map<String, ImportedCity> fetchCities(List<WikidataCompany> companies) {
 		Set<String> ids = companies.stream()
-				.map(ImportedCompany::cityWikidataId)
-				.filter(Objects::nonNull)
+				.flatMap(company -> company.cityIds().stream())
 				.collect(Collectors.toSet());
-		List<ImportedCity> cities = wikidata.fetchCities(ids).stream()
+		Map<String, ImportedCity> citiesById = wikidata.fetchCities(ids).stream()
 				.map(ImportMapper::toCity)
 				.flatMap(Optional::stream)
-				.toList();
-		if (cities.isEmpty()) {
+				.collect(Collectors.toMap(ImportedCity::wikidataId, Function.identity()));
+		if (citiesById.isEmpty()) {
 			throw new IllegalStateException("Wikidata returned no cities");
 		}
-		return cities;
+		return citiesById;
+	}
+
+	private static List<ImportedCity> usedCities(List<ImportedCompany> companies,
+			Map<String, ImportedCity> citiesById) {
+		return companies.stream()
+				.map(ImportedCompany::cityWikidataId)
+				.filter(Objects::nonNull)
+				.distinct()
+				.map(citiesById::get)
+				.toList();
 	}
 
 	private void requireEnough(List<ImportedCompany> companies) {
